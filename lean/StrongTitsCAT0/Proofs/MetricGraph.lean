@@ -667,9 +667,9 @@ theorem lemma_2_1_realized {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [Metr
   refine ⟨fun u hu v hv r hr => hproj hB.M hB.M_compact r ((hB.dense_realized_angles hnoF).1 r hr) u hu v hv,
     fun u hu v hv r hr => hproj hB.S hB.S_compact r ((hB.dense_realized_angles hnoF).2 r hr) u hu v hv⟩
 
-/-- Lemma 2.1(2a) (`lem:diam_pi` part 2, single-component containment): Because `S` meets `C`
-at some `p₀` and every pair `(p₀, u) ∈ S × S` admits `q ∈ M` with `∠_T(p₀, q) ≤ π/2 < π` and
-`∠_T(q, u) ≤ π/2 < π`, the entire hitting support `S` lies inside the connected component `C`. -/
+/-- Lemma 2.1(2a) (`lem:diam_pi` part 2, single-component containment): Because the supplied
+boundary set `S` meets `C` at some `p₀` and every pair `(p₀, u) ∈ S × S` admits `q ∈ M` with
+`∠_T(p₀, q) ≤ π/2 < π` and `∠_T(q, u) ≤ π/2 < π`, the entire set `S` lies inside `C`. -/
 theorem lemma_2_1_sub_component {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
     [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
     (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
@@ -1373,12 +1373,16 @@ lemma tent_not_three_equal (A B L θ t₁ t₂ t₃ : ℝ)
   have hlt : θ < min (A + t₂) (B + (L - t₂)) := lt_min h2a h2b
   linarith
 
-/-- Theorem 2.4 (`thm:metric_graph`, Discrete-branching one-dimensional Tits components):
+/-- Theorem 2.4 (`thm:metric_graph`, conditional on supplied boundary data):
 For a countable group `H` acting by isometries on a proper CAT(0) space `Y`, equipped with
 a symmetric finite-support generating probability measure `μ` with positive linear drift on `Y`,
-if its hitting support `S = supp ν ⊆ ∂Y` meets a connected Tits component `C` that is a complete
-CAT(1) metric graph with uniformly separated vertices, then either `H` fixes a point in `C` or
-`H` contains `F₂`. -/
+a complete CAT(1) metric-graph Tits component `C` with marked vertex set separated by
+`alphaMin > 0` and open vertex-free geodesic subarcs of length `< π/2`
+(`CompleteCAT1MetricGraph C`), and supplied boundary data `MetricGraphBoundaryInput o μ`
+(providing nonempty cone-compact `H`-invariant `M ⊆ S ⊆ ∂Y` with `S` meeting `C` and the
+stated angle-density properties; applying this to an actual random walk's hitting measure
+requires showing externally that its support satisfies these boundary-data conditions),
+either `H` fixes a point in `C` or `H` contains `F₂`. -/
 theorem theorem_2_4_proof {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
     [Group H] [Countable H] [MulAction H Y] [MulAction H C] (o : Y)
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))

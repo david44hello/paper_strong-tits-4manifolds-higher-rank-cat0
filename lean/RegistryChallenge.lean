@@ -222,16 +222,21 @@ def HasFiniteBoundaryOrbit (H : Type*) {X : Type*} [Group H] [MetricSpace X] [Mu
 
 /-! ### Section 4: Complete CAT(1) Metric Graphs (Section 2 & Theorem 2.4) -/
 
-/-- A complete CAT(1) metric graph `(C, d)` with uniformly separated vertices (`α_min > 0`):
+/-- A complete CAT(1) metric-graph structure `(C, d)` with a marked vertex set `vertices`
+and open vertex-free geodesic subarcs:
 - `C` is complete and a length space (every pair of points is joined by continuous
   `ε`-almost-shortest paths), with unique unit-speed geodesics between points at distance `< π`,
 - no geodesic triangle of perimeter `< 2π` encloses a nondegenerate simple cycle
   ([BH99, Prop. II.1.4]),
-- distinct vertices in `vertices ⊆ C` are separated by at least `alphaMin > 0`,
-- every vertex-free geodesic subarc `p((0, len))` (`0 < len < π/2`) is open in `C`
-  (reflecting the quotient metric-graph structure where open edges are open in `C`).
-The boundary-entry distance formula `dist ζ (p t) = min (dist ζ (p 0) + t) (dist ζ (p len) + len - t)`
-is proved from `is_length_space` and `open_edge` in `StrongTitsCAT0.Proofs.MetricGraph`. -/
+- distinct points of the supplied marked vertex set `vertices : Set C` are separated by at
+  least `alphaMin > 0` (`vertices_sep`),
+- open-arc condition (`open_edge`): every geodesic subarc `p((0, len))` of length
+  `0 < len < π/2` disjoint from `vertices` is open in `C`.
+Note: `vertices_sep` constrains only the supplied marked set `vertices`, and `open_edge`
+does not by itself force degree-one endpoints (which never lie in the interior of a geodesic
+arc) to belong to `vertices`. The boundary-entry distance formula
+`dist ζ (p t) = min (dist ζ (p 0) + t) (dist ζ (p len) + len - t)` is proved from
+`is_length_space` and `open_edge` in `StrongTitsCAT0.Proofs.MetricGraph`. -/
 structure CompleteCAT1MetricGraph (C : Type*) [MetricSpace C] where
   complete : CompleteSpace C
   is_length_space : ∀ (x y : C) (ε : ℝ), 0 < ε →
@@ -264,11 +269,19 @@ structure CompleteCAT1MetricGraph (C : Type*) [MetricSpace C] where
     (∀ t ∈ Set.Ioo (0 : ℝ) len, p t ∉ vertices) →
     IsOpen (p '' Set.Ioo (0 : ℝ) len)
 
-/-- Companion-paper `[STA26]` (Zenodo `25542041`) random-walk hitting-measure inputs for
-Section 2 on `(Y, o, H, μ)` with positive drift: cone-compact `H`-invariant support
-`S = supp ν ⊆ ∂Y` and minimal subset `M ⊆ S`, a connected Tits component `C ↪ ∂Y` meeting `S`,
-generic antipodality (R1) (`[STA26, Sec. 3.1]`), `[STA26, Lem. 3.4]` (constancy angle `θ_M`),
-and `[STA26, Prop. 3.5 & Lem. 2.2]` (cone-dense realized angles on `S × S`).
+/-- Supplied boundary-data package for `theorem_2_4` on `(Y, o, H, μ)` (motivated by the
+companion-paper `[STA26]` Zenodo `25542041` random-walk hitting-measure properties in
+Section 3.1, Lemma 3.4, Proposition 3.5, and Lemma 2.2):
+- a connected Tits component `C ↪ ∂Y`,
+- nonempty cone-compact `H`-invariant subsets `M ⊆ S ⊆ ∂Y` with `S` meeting `C` (note: `M`
+  is only assumed to be a nonempty cone-compact `H`-invariant subset of `S` satisfying the
+  listed angle properties; dynamical minimality of `M` is not assumed in the record),
+- generic antipodality (`dense_antipodal_in_S`), constancy angle `θ_M ∈ [π/2, π]` on `M`
+  (`exists_common_thetaM`, `dense_thetaM_in_S`), and cone-dense realized angles on `S × S`
+  (`dense_realized_angles`).
+Note: the `_μ` parameter is unused and no field identifies `S` as the support of a hitting
+measure of `μ`; applying `theorem_2_4` to an actual random walk's hitting measure requires
+showing externally that its support satisfies these boundary-data conditions.
 Single-component containment `S ⊆ C`, `diam_T(S) = π` (Lemma 2.1), Lemma 2.2, all 5 steps of
 Proposition 2.3 (including Busemann sublevel midpoint extraction in arbitrary flat rank), the
 metric-graph boundary-entry formula, and Theorem 2.4 are proved directly in Lean in
@@ -298,7 +311,7 @@ structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace 
     ∃ η ∈ S, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
   M_inv : ∀ (h : H) (ξ : GeodesicRay o), ξ ∈ M →
     ∃ η ∈ M, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
-  /-- The hitting support `S` meets the Tits component `C` (Lemma 2.1(2) then proves `S ⊆ C`). -/
+  /-- The supplied boundary set `S` meets the Tits component `C` (Lemma 2.1(2) then proves `S ⊆ C`). -/
   meets_C : ∃ p₀ ∈ S, p₀ ∈ Set.range embed
   thetaM : ℝ
   thetaM_ge : Real.pi / 2 ≤ thetaM
@@ -424,6 +437,15 @@ def STA26FlatRankTwo.{u} : Prop :=
 
 /-! ### Compared Main Theorem Statements (v1) -/
 
+/-- Conditional version of Theorem 2.4: given a countable isometric action `H ↷ Y` on a proper
+CAT(0) space `(Y, o)`, a symmetric finite-support generating probability measure `μ` with
+positive linear drift, a complete CAT(1) metric-graph Tits component `C` with marked vertex
+set separated by `alphaMin > 0` and open vertex-free geodesic subarcs of length `< π/2`
+(`CompleteCAT1MetricGraph C`), and supplied boundary data `MetricGraphBoundaryInput o μ`
+(providing nonempty cone-compact `H`-invariant `M ⊆ S ⊆ ∂Y` with `S` meeting `C` and the
+listed angle-density properties; applying this result to an actual random walk's hitting
+measure requires showing externally that its support satisfies those boundary-data conditions),
+either `H` fixes a point in `C` or `H` contains `F₂`. -/
 theorem theorem_2_4 {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
     [Group H] [Countable H] [MulAction H Y] [MulAction H C] (o : Y)
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
