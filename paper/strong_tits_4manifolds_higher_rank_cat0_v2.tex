@@ -1,0 +1,578 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+
+\hypersetup{
+  pdftitle={The Strong Tits Alternative Holds for Real-Analytic 4-Manifolds of Nonpositive Curvature and Higher-Rank CAT(0) Groups},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Ftwo}{F_2}
+\newcommand{\Is}{\operatorname{Is}}
+\newcommand{\bd}{\partial}
+\newcommand{\tits}{\partial_T}
+\newcommand{\ang}{\angle_T}
+\newcommand{\dT}{d_T}
+\newcommand{\Ant}{\operatorname{Ant}}
+\newcommand{\Opp}{\operatorname{Opp}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+
+\title[Strong Tits alternative holds for $4$-manifolds and higher-rank $\mathrm{CAT}(0)$ groups]{The Strong Tits Alternative Holds for \\ Real-Analytic $4$-Manifolds of Nonpositive Curvature \\ and Higher-Rank $\mathrm{CAT}(0)$ Groups}
+\author{Dave Goel}
+\subjclass[2020]{Primary 20F65, 20F67; Secondary 20E05, 51E24, 53C23, 60G50}
+\keywords{CAT(0) groups, strong Tits alternative, real-analytic 4-manifolds, nonpositive curvature, higher flat rank, Tits boundary, spherical buildings, random walks}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25545946}{December 22, 2026, 22:39 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TBRBP.SXVCL}{mathpreprints.org/TBRBP.SXVCL}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the strong Tits alternative---every subgroup is virtually abelian or contains a nonabelian free subgroup---in several new higher-rank nonpositively curved settings, including spaces of flat rank at least three that admit rank-one isometries. First, we prove the strong Tits alternative unconditionally for all closed real-analytic $4$-manifolds of nonpositive sectional curvature, removing both the no-cycle and equal-singular-angle restrictions of Xie (2004). This follows from a general theorem in arbitrary flat rank: if the random-walk hitting support of a finitely generated nonamenable subgroup of a $\mathrm{CAT}(0)$ group lies in a one-dimensional discrete-branching Tits component, then the subgroup fixes a point at infinity or contains a nonabelian free subgroup. Second, we prove the strong Tits alternative for every $\mathrm{CAT}(0)$ group whose minimal invariant splitting consists of a Euclidean factor together with irreducible factors that each either have flat rank at most two or have a thick spherical building as Tits boundary, with no discreteness assumption on factor projections and no geodesic completeness. Third, for any geometric $\mathrm{CAT}(0)$ action of flat rank at most three, we show that every subgroup with an infinite centralizer or a finite orbit in the visual boundary satisfies the strong Tits alternative; in arbitrary flat rank $n$ we establish the same for normalizers of free abelian subgroups of rank at least $n-2$, for subgroups preserving a closed convex subspace whose asymptotic cones have compact topological dimension at most two (without cocompactness), and for $\mathrm{CAT}(0)$ groups acting simplicially on trees with vertex stabilizers satisfying the alternative. All main theorems rely solely on published literature and the independently proved, preprint-free results of our companion paper, with no dependence on external unrefereed preprints.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/TBRBP.SXVCL}{mathpreprints.org/TBRBP.SXVCL} and \href{https://github.com/david44hello/paper_strong-tits-4manifolds-higher-rank-cat0/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-22, 22:38 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25545946}{doi:10.5281/zenodo.25545946} (latest \href{https://doi.org/10.5281/zenodo.25545945}{25545945}) \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-tits-4manifolds-higher-rank-cat0/tree/v1}{GitHub v1} \textperiodcentered{} \href{https://mathpreprints.org/TBRBP.SXVCL/mv1/}{mv1}
+\item \textbf{2026-12-26, 05:25 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25646320}{doi:10.5281/zenodo.25646320} \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-tits-4manifolds-higher-rank-cat0/tree/v2}{GitHub v2} \textperiodcentered{} \href{https://mathpreprints.org/TBRBP.SXVCL/mv2/}{mv2}
+\end{itemize}}
+\footnotetext[2]{\scriptsize\raggedright\urlstyle{same}Lean~4 source: \url{https://github.com/david44hello/paper_strong-tits-4manifolds-higher-rank-cat0/tree/main/lean}}
+
+\section{Introduction}
+
+A \emph{$\mathrm{CAT}(0)$ group} is a group $\Gamma$ acting \emph{geometrically}---that is, properly discontinuously and cocompactly by isometries---on a proper $\mathrm{CAT}(0)$ space $X$. The \emph{strong Tits alternative} asks whether every subgroup $H\le\Gamma$ is virtually abelian or contains a nonabelian free subgroup $\Ftwo$. In the companion paper \cite{STA26}, the strong Tits alternative was proved (without geodesic completeness) in two general regimes: whenever $X$ has flat rank at most two \cite[Theorem 1.1]{STA26} (a proof relying solely on published literature, including Kleiner--Lang \cite{KL20}), and in arbitrary flat rank whenever every irreducible non-Euclidean factor $X_i$ of a minimal $\Gamma$-invariant splitting $X'=\RR^m\times X_1\times\dots\times X_k$ either has flat rank one or admits no rank-one isometry from its factor projection $\Gamma_i$ \cite[Theorem 1.2]{STA26}.
+
+The present paper advances the strong Tits alternative into spaces of flat rank three and higher that \emph{do} admit rank-one isometries, and closes the remaining gap for products with indiscrete flat-rank-two factor projections. Every main theorem below is proved using only published literature and the independently proved, preprint-free portions of \cite{STA26}, with no dependence on external unrefereed preprints.
+
+\subsection*{Closed real-analytic \texorpdfstring{$4$}{4}-manifolds and one-dimensional Tits components}
+For closed smooth $3$-manifolds of nonpositive sectional curvature, the strong Tits alternative follows from $3$-manifold topology \cite[Theorem 3.7]{Xie04} and is also a direct consequence of \cite[Theorem 1.1]{STA26}, since a non-Euclidean $3$-dimensional Hadamard manifold has flat rank at most two. In dimension four, closed real-analytic manifolds of nonpositive sectional curvature can have flat rank three and contain rank-one geodesics. Using the Tits boundary classification of Hummel and Schroeder \cite{HS98} and Schroeder's structure theory of higher-rank submanifolds \cite{Sch89}, Xie \cite{Xie04} proved the strong Tits alternative for closed real-analytic $4$-manifolds of nonpositive curvature under two separate sufficient hypotheses: either there are no cycles of intersecting $3$-dimensional higher-rank submanifolds $Q\times\RR$ \cite[Theorem 4.1]{Xie04}, or all singular angles between intersecting submanifolds are equal to a single angle $\alpha>2\pi/5$ \cite[Theorem 5.1]{Xie04}. Our first main theorem removes both hypotheses unconditionally.
+
+\begin{theorem}\label{thm:intro_4mfld}
+Let $M$ be a closed real-analytic $4$-manifold of nonpositive sectional curvature. Then every subgroup of $\pi_1(M)$ is virtually abelian or contains a nonabelian free subgroup.
+\end{theorem}
+
+\Cref{thm:intro_4mfld} is a consequence of a general dynamical theorem valid in proper $\mathrm{CAT}(0)$ spaces of arbitrary flat rank. If $H\le\Gamma$ is finitely generated, nonamenable, and contains no $\Ftwo$, we show that the support $S=\operatorname{supp}\nu\subset\bd X$ of the hitting measure of a symmetric finitely supported generating random walk on $H$ has Tits diameter $\pi$ and therefore lies in a single $H$-invariant connected component $C$ of $\tits X$ (\cref{lem:diam_pi}). When $C$ is a one-dimensional $\mathrm{CAT}(1)$ metric graph whose vertices are uniformly separated---as in Hummel and Schroeder's classification \cite{HS98}---an elementary three-point argument on a branch-free open edge forces $H$ to fix a point in $C$ (\cref{thm:metric_graph}). Unlike the general flat-rank-two proof of \cite{STA26}, this argument requires neither minimizing currents nor flat half-plane limits.
+
+\subsection*{Products with flat-rank-two factors without discreteness}
+Let $\Gamma$ act geometrically on a proper $\mathrm{CAT}(0)$ space $X$, and let $X'=\RR^m\times X_1\times\dots\times X_k$ be a minimal nonempty closed convex $\Gamma$-invariant splitting into a Euclidean factor and irreducible unbounded non-Euclidean factors \cite[Proposition 1.5(i) and Theorem 1.9]{CM09} (with $X'=\{c\}=\RR^0$ when $X$ is bounded \cite[Corollary II.2.8]{BH99}), preserved by a finite-index subgroup $\Gamma_0\le\Gamma$ with cocompact projections $\Gamma_i\le\Is(X_i)$. In \cite[Remark 3.2]{STA26}, flat-rank-two factors $X_i$ were combined with the rank-one and building factors of \cite[Theorem 3.1(1)]{STA26} under the hypothesis that the projection $\Gamma_i\le\Is(X_i)$ is discrete. Combining Izeki's harmonic-map theorem for zero-drift actions \cite[Theorem A]{Ize23} with parallel-set stabilization and the flat-rank-two machinery of \cite{STA26}, we remove the discreteness requirement completely.
+
+\begin{theorem}\label{thm:intro_products}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$, with minimal splitting $X'=\RR^m\times X_1\times\dots\times X_k$. Suppose that each irreducible non-Euclidean factor $X_i$ ($1\le i\le k$) either has flat rank at most two or has Tits boundary $(\bd X_i,\ang)$ a thick metric spherical building without round sphere join factor. Then every subgroup of $\Gamma$ is virtually abelian or contains a nonabelian free subgroup.
+\end{theorem}
+
+In particular, \cref{thm:intro_products} covers all uniform lattices in products of proper cocompact $\mathrm{CAT}(0)$ spaces of flat rank at most two, with total flat rank up to $m+2k$ (equal to $m+2k$ when each $X_i$ has flat rank two) and arbitrarily indiscrete factor projections, without geodesic completeness. See \cref{rem:non_rank_one_ext} for an optional conditional extension to irreducible higher-rank factors admitting no rank-one isometry in $\Gamma_i$.
+
+\subsection*{Centralizers, normalizers, boundary orbits, and non-cocompact rank-two carriers}
+In irreducible flat rank three with a rank-one isometry, the remaining open case for a finitely generated nonamenable subgroup $H\le\Gamma$ without $\Ftwo$ bifurcates in the constancy lemma \cite[Lemma 3.4]{STA26} into the equatorial case $\theta_M=\pi/2$ (which produces an $H$-fixed point in $\bd X$) and the regime $\theta_M\in(\pi/2,\pi]$. We eliminate all finite boundary orbits and infinite centralizers in flat rank three, extend this via $\ZZ^d$-normalizers to arbitrary flat rank, and drop cocompactness from the flat-rank-two theorem for closed convex carriers inside higher-rank spaces.
+
+\begin{theorem}\label{thm:intro_centralizers}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$ of flat rank $n$.
+\begin{enumerate}
+\item If $n\le 3$, then every subgroup $H\le\Gamma$ (finitely generated or not) that either has infinite centralizer $C_\Gamma(H)$ or admits a finite orbit in $\bd X$ is virtually abelian or contains a nonabelian free subgroup.
+\item In arbitrary flat rank $n$, if $A\cong\ZZ^d\le\Gamma$ ($d\ge 1$) is a free abelian subgroup with $\operatorname{Min}(A)\cong\RR^d\times Y$ such that $Y$ satisfies the splitting hypothesis of \cref{thm:intro_products}---in particular whenever $d\ge n-2$---then every subgroup of the normalizer $N_\Gamma(A)$ is virtually abelian or contains a nonabelian free subgroup.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:intro_carrier}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$ of arbitrary flat rank. Let $W\subset X$ be a nonempty closed convex subset such that every asymptotic cone of $W$ (with arbitrary moving basepoints) has compact topological dimension at most two (no cocompactness of $\Is(W)$ is assumed). Then every subgroup $H\le\Gamma$ preserving $W$ is virtually abelian or contains a nonabelian free subgroup.
+\end{theorem}
+
+Finally, we record a clean tree-action closure principle (\cref{prop:tree_closure}): any $\mathrm{CAT}(0)$ group acting by simplicial isometries on a simplicial tree whose vertex stabilizers satisfy the strong Tits alternative itself satisfies the strong Tits alternative. Together with Tits's linear alternative \cite[Theorem 1]{Tit72} and \cite[Corollary 1.4]{Cap09} (for vertex stabilizers that are extensions of finite-volume hyperbolic manifold groups by free abelian groups), this immediately covers all higher-dimensional graph manifolds whose fundamental groups are $\mathrm{CAT}(0)$ groups, as well as all $\mathrm{CAT}(0)$ groups acting simplicially on trees with vertex stabilizers covered by \cref{thm:intro_4mfld,thm:intro_products}.
+
+\subsection*{Conventions and dependencies}
+We use the notation of \cite{STA26}: $\bd X$ is the visual boundary with the cone topology, $\tits X$ is the same set with the Tits length metric $\dT\in[0,\infty]$, $\ang=\min\{\dT,\pi\}$ is the Tits angle, and $\Is(X)$ is the isometry group. Every reference to \cite{STA26} in the proofs of \cref{thm:intro_4mfld,thm:intro_products,thm:intro_centralizers,thm:intro_carrier} invokes only its independently proved, preprint-free results (\cite[Theorem 1.1, Section 2, Section 3.1, Section 3.2, Lemmas 3.8--3.9, and Theorem 3.1(1)]{STA26}). In particular, \cref{thm:intro_4mfld,thm:intro_products,thm:intro_centralizers,thm:intro_carrier} and \cref{prop:tree_closure} do not depend on any external unrefereed preprint.
+
+\section{One-dimensional discrete-branching Tits components and real-analytic \texorpdfstring{$4$}{4}-manifolds}\label{sec:metric_graph}
+
+In this section we prove a general criterion ruling out nonamenable subgroups without $\Ftwo$ whose random-walk hitting support lies in a one-dimensional discrete-branching Tits component, and apply it to establish the strong Tits alternative unconditionally for all closed real-analytic $4$-manifolds of nonpositive sectional curvature (\cref{thm:intro_4mfld}).
+
+\subsection{Tits diameter of the hitting support}\label{sub:diam_pi}
+
+Let $Y$ be a proper $\mathrm{CAT}(0)$ space with basepoint $o\in Y$, let $H$ be a countable group acting by isometries on $Y$ (not assumed discrete or faithful), and let $\mu$ be a symmetric generating probability measure on $H$ with finite first moment and positive linear drift $\ell>0$ on $Y$. As in \cite[Section 3.1]{STA26}, the two-sided random walk $(H,\mu)$ converges almost surely to random limit points $\xi_\pm\in\bd Y$ with common $\mu$-stationary hitting law $\nu$ and compact $H$-invariant support $S=\operatorname{supp}\nu\subset\bd Y$, satisfying generic antipodality (R1), $H$-duality of $S\times S$ (R2), and double ergodicity (R3). We first record that absence of $\Ftwo$ automatically forces $S$ to have Tits diameter $\pi$ and hence lie in a single connected component of $\tits Y$, in arbitrary flat rank.
+
+\begin{lemma}\label{lem:diam_pi}
+Keep the setting above, and suppose that $H$ contains no nonabelian free subgroup. Let $M\subset S$ be any minimal nonempty closed $H$-invariant subset, with constancy angle $\theta_M\in[\pi/2,\pi]$ given by \cite[Lemma 3.4]{STA26}. Then:
+\begin{enumerate}
+\item For every antipodal pair $(p,p')\in S\times S$ and every $r\in[0,\pi]$, there exists $q\in S$ with $\ang(p,q)=r$ and $\ang(q,p')=\pi-r$; if moreover $r\in[\pi-\theta_M,\theta_M]$, there exists $q\in M$ with $\ang(p,q)=r$ and $\ang(q,p')=\pi-r$.
+\item We have $\dT(u,v)\le\pi$ for all $u,v\in S$, and $\dT(\xi,\zeta)=\pi$ for $\nu\times\nu$-almost every $(\xi,\zeta)\in S\times S$. In particular, $\operatorname{diam}_{\tits}(S)=\pi$, and $S$ is contained in a single $H$-invariant connected component $C$ of $\tits Y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $r\in[\pi-\theta_M,\theta_M]$, define
+\[
+E_r(M)=\bigl\{(u,u')\in S\times S:\exists q\in M\text{ with }\ang(u,q)\le r\text{ and }\ang(q,u')\le\pi-r\bigr\}.
+\]
+By compactness of $M$ and joint lower semicontinuity of $\ang$ \cite[Proposition II.9.5]{BH99}, $E_r(M)$ is closed in $S\times S$. Since $H$ contains no $\Ftwo$, \cite[Proposition 3.5]{STA26} implies that $R=[\pi-\theta_M,\theta_M]$ when $\theta_M>\pi/2$; when $\theta_M=\pi/2$, \cite[Lemma 3.4(2)]{STA26} gives $\ang(\xi,q)=\pi/2$ for $\nu$-a.e.\ $\xi\in S$ and all $q\in M$, so $R=\{\pi/2\}=[\pi-\theta_M,\theta_M]$ in this case as well. Thus $E_r(M)$ has full $\nu\times\nu$-measure, and because $\operatorname{supp}(\nu\times\nu)=S\times S$, we obtain $E_r(M)=S\times S$. If $(p,p')\in S\times S$ satisfies $\ang(p,p')=\pi$, then any witness $q\in M$ satisfies $\pi=\ang(p,p')\le\ang(p,q)+\ang(q,p')\le r+(\pi-r)=\pi$, forcing equality $\ang(p,q)=r$ and $\ang(q,p')=\pi-r$.
+
+For $r\in[0,\pi]$ and witnesses in $S$, the same argument applies to the realized-angle set $R_S(\xi,\zeta)=\{r\in[0,\pi]:\exists q\in S\text{ with }\ang(\xi,q)=r\text{ and }\ang(q,\zeta)=\pi-r\}$: the proof of \cite[Lemma 2.2]{STA26} (using only (R1)--(R3) and \cite[Lemma 3.3]{STA26}, valid in any proper $\mathrm{CAT}(0)$ space $Y$) shows that $R_S(\xi,\zeta)=[0,\pi]$ for $\nu\times\nu$-a.e.\ $(\xi,\zeta)$, whence $E_r(S)=S\times S$ and the claim follows.
+
+(2) Taking $r=\pi/2$ in the proof of (1) gives $E_{\pi/2}(M)=S\times S$: for every $(u,v)\in S\times S$, there exists $q\in M\subset S$ with $\ang(u,q)\le\pi/2<\pi$ and $\ang(q,v)\le\pi/2<\pi$. Since $\dT$ agrees with $\ang$ on pairs at angle strictly less than $\pi$ \cite[Proposition II.9.21]{BH99}, we obtain
+\[
+\dT(u,v)\le\dT(u,q)+\dT(q,v)=\ang(u,q)+\ang(q,v)\le\pi.
+\]
+For $\nu\times\nu$-a.e.\ $(\xi,\zeta)\in S\times S$, generic antipodality (R1) gives $\dT(\xi,\zeta)\ge\ang(\xi,\zeta)=\pi$, hence $\dT(\xi,\zeta)=\pi$. Thus $\operatorname{diam}_{\tits}(S)=\pi$, all points of $S$ lie at finite Tits distance from one another, and therefore $S$ is contained in a single connected component $C$ of $\tits Y$, which is $H$-invariant because $S$ is $H$-invariant.
+\end{proof}
+
+\subsection{Discrete-branching one-dimensional Tits components}\label{sub:metric_graph_engine}
+
+By a \emph{metric graph} we mean a connected geodesic metric space $C$ carrying the quotient length metric (in the sense of \cite[Section~I.1.9]{BH99}) obtained from a nonempty set of vertices $V(C)\subset C$ and a collection of closed intervals $[0,\lambda_e]$ ($\lambda_e>0$) glued at their endpoints to $V(C)$, so that $V(C)$ is discrete in $C$ and $C\setminus V(C)$ is a disjoint union of open edges $e\cong(0,\lambda_e)$, each open in $C$ whose closure $\bar e$ meets $C\setminus e$ only in its endpoints in $V(C)$. We say that $C$ has \emph{uniformly separated vertices} if $\inf_{e}\lambda_e>0$. Note that $C$ need not be locally finite at its vertices: uncountably many edges may meet at a vertex, as occurs in suspensions of discrete Tits boundaries.
+
+\begin{lemma}\label{lem:graph_tripod}
+Let $C$ be a complete $\mathrm{CAT}(1)$ metric graph with uniformly separated vertices.
+\begin{enumerate}
+\item Every geodesic triangle $(a,b,c)$ in $C$ with perimeter $\dT(a,b)+\dT(b,c)+\dT(c,a)<2\pi$ is a tripod, i.e., there exists $m\in C$ such that $[a,b]=[a,m]\cup[m,b]$, $[b,c]=[b,m]\cup[m,c]$, and $[c,a]=[c,m]\cup[m,a]$.
+\item If a nonempty subset $M\subset C$ is invariant under a group $H$ of isometries of $C$ and satisfies $\operatorname{diam}_{\tits}(M)\le\pi/2$, then $H$ fixes a point in $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $\alpha_{\min}>0$ be a positive lower bound on the edge lengths of $C$. Each side of the triangle has length strictly less than $\pi$, hence meets at most $\lfloor\pi/\alpha_{\min}\rfloor+1$ vertices of $C$. Thus the union $G=[a,b]\cup[b,c]\cup[c,a]$ is a finite metric graph of total length strictly less than $2\pi$. If $G$ is not a tree, then $G$ contains an embedded simple closed curve $\sigma$ of length strictly less than $2\pi$. In a metric graph, an embedded simple closed curve never backtracks and is therefore a closed local geodesic; however, in a $\mathrm{CAT}(1)$ space no closed local geodesic can have length strictly less than $2\pi$ \cite[Proposition II.1.4]{BH99} (splitting $\sigma$ into two halves of length less than $\pi$ would give two distinct geodesics of length less than $\pi$ between antipodal points of $\sigma$). Hence $G$ is a finite metric tree containing $a,b,c$, which is a tripod.
+
+(2) Set $D=\operatorname{diam}_{\tits}(M)\le\pi/2$. If $D=0$, $M$ is a single $H$-fixed point. Suppose $D>0$, and choose pairs $m_k,m_k'\in M$ with $D_k=\dT(m_k,m_k')\to D$; let $e_k$ be the midpoint of $[m_k,m_k']$. For any $x\in M$, the triangle $(x,m_k,m_k')$ has perimeter at most $3D\le 3\pi/2<2\pi$, so by (1) it is a tripod; hence $\dT(x,e_k)=\max\{\dT(x,m_k),\dT(x,m_k')\}-D_k/2\le D-D_k/2$. Applying (1) again to $(e_k,m_l,m_l')$ (perimeter at most $2(D-D_k/2)+D_l\le 3D<2\pi$) gives
+\[
+\dT(e_k,e_l)=\max\{\dT(e_k,m_l),\dT(e_k,m_l')\}-\frac{D_l}{2}\le D-\frac{D_k+D_l}{2}\longrightarrow 0.
+\]
+Thus $(e_k)$ is Cauchy in the complete space $C$, and the same inequality shows that its limit $e=\lim_k e_k\in C$ is independent of the choice of sequence $(m_k,m_k')$. Hence $e$ is fixed by $H$.
+\end{proof}
+
+\begin{proposition}\label{prop:graph_arcs}
+Keep the setting of \cref{lem:diam_pi}, and suppose that $H$ contains no nonabelian free subgroup and that the single connected component $C$ of $\tits Y$ containing $S$ is a complete $\mathrm{CAT}(1)$ metric graph with uniformly separated vertices. Let $M\subset S$ be a minimal nonempty closed $H$-invariant subset with constancy angle $\theta_M\in[\pi/2,\pi]$. Then for every antipodal pair $(p,\zeta)\in S\times S$ there exists a Tits geodesic $\gamma:[0,\pi]\to C$ from $p$ to $\zeta$ such that $\gamma([0,\pi])\subset S$ and $\gamma([\pi-\theta_M,\theta_M])\subset M$.
+\end{proposition}
+
+\begin{proof}
+We follow Steps 1--5 of \cite[Proposition 2.9]{STA26}, verifying that every step operates in arbitrary flat rank once $S$ lies in $C$. For each $k\ge 1$, the set $A_k\subset S\times S$ of pairs joined by a geodesic line in $Y$ meeting $\overline{B_Y(o,k)}$ is closed in $S\times S$ by properness of $Y$, and has empty interior in $S\times S$: if $A_k$ contained a nonempty open product $U\times V$, then for any $(u,u')\in U\times V$ we have $\ang(u,u')=\pi$, and \cref{lem:diam_pi}(1) gives $q_r\in S$ with $\ang(u,q_r)=r$ and $\ang(q_r,u')=\pi-r$; as $r\to 0^+$, lower semicontinuity forces $q_r\to u$ in the cone topology, so $(q_r,u')\in U\times V\subset A_k$ for small $r>0$, implying $\ang(q_r,u')=\pi$, a contradiction.
+
+Approximate $(p,\zeta)$ in $S\times S$ by generic antipodal pairs $(u_k,u_k')\in(S\times S)\setminus A_k$ realizing all angles in $[0,\pi]$ via $S$ and in $[\pi-\theta_M,\theta_M]$ via $M$. Exactly as in \cite[Proposition 2.9, Steps 3--4]{STA26} (which use only properness of $Y$, \cite[Lemma 2.8]{CM15}, Busemann sublevel sets, and the uniform $\mathrm{CAT}(0)$ Busemann error estimate $0\le d(x,r_\xi(t))-t-b_\xi(x)\le d(o,x)^2/(2t)$, valid in arbitrary flat rank), we obtain a limit point $w\in\bd Y$ such that:
+\begin{itemize}
+\item $\ang(w,p)=\ang(w,\zeta)=\pi/2$;
+\item for every $r\in[0,\pi]$ there exists $q_r\in S$ (and for $r\in[\pi-\theta_M,\theta_M]$, $q_r\in M$) with $\ang(p,q_r)=r$, $\ang(q_r,\zeta)=\pi-r$, and $\ang(w,q_r)\le\pi/2$.
+\end{itemize}
+Since $\dT(p,w)=\ang(p,w)=\pi/2<\infty$, we have $w\in C$; concatenating the unique geodesics $[p,w]$ and $[w,\zeta]$ in $C$ yields a geodesic $\gamma:[0,\pi]\to C$ of length $\pi$ from $p$ to $\zeta$ with $\gamma(\pi/2)=w$. Likewise, for every $r\in(0,\pi)$ we have $\dT(p,q_r)=r<\infty$, so $q_r\in C$.
+
+Take $r\in(0,\pi/2]$. Since $\dT(p,q_r)=r$, $\dT(p,w)=\pi/2$, and $\dT(w,q_r)\le\pi/2$, the triangle $(w,p,q_r)$ in $C$ has perimeter at most $3\pi/2<2\pi$, so it is a tripod by \cref{lem:graph_tripod}(1). Suppose for contradiction that $q_r\ne\gamma(r)$, and set $\gamma'=[p,q_r]\cup[q_r,\zeta]\subset C$, which is a geodesic of length $\pi$ from $p$ to $\zeta$ distinct from $\gamma$. Because geodesics of length strictly less than $\pi$ in $C$ are unique, $\gamma((0,\pi))$ and $\gamma'((0,\pi))$ are disjoint. Therefore the tripod center of $(w,p,q_r)$ must be $p$, which gives $\dT(w,q_r)=\dT(w,p)+\dT(p,q_r)=\pi/2+r>\pi/2$, contradicting $\dT(w,q_r)\le\pi/2$. Hence $q_r=\gamma(r)$ (in particular $q_{\pi/2}=\gamma(\pi/2)=w\in M$). Symmetrically $q_r=\gamma(r)$ for every $r\in(\pi/2,\pi)$. Since $S$ and $M$ are closed in $\bd Y$ (and $\gamma$ is Tits-continuous, hence cone-continuous), closure supplies the endpoints $r\in\{0,\pi\}$ as well, giving $\gamma([0,\pi])\subset S$ and $\gamma([\pi-\theta_M,\theta_M])\subset M$ (including the degenerate case $\theta_M=\pi/2$, where $r=\pi/2$ has already been proved directly).
+\end{proof}
+
+\begin{theorem}[Discrete-branching one-dimensional Tits components]\label{thm:metric_graph}
+Let $Y$ be a proper $\mathrm{CAT}(0)$ space, let $H$ be a countable group acting by isometries on $Y$, and let $\mu$ be a symmetric generating probability measure on $H$ with finite first moment and positive drift on $Y$, with hitting support $S=\operatorname{supp}\nu\subset\bd Y$. Suppose that $S$ is contained in a connected component $C$ of $\tits Y$ that is a complete $\mathrm{CAT}(1)$ metric graph with uniformly separated vertices. Then either $H$ fixes a point in $C$ or $H$ contains $\Ftwo$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $H$ neither fixes a point in $C$ nor contains $\Ftwo$. Choose a minimal nonempty closed $H$-invariant subset $M\subset S$ with constancy angle $\theta_M\in[\pi/2,\pi]$. By \cref{lem:diam_pi}(2), we have $\operatorname{diam}_{\tits}(S)=\pi$.
+
+If $\theta_M=\pi/2$, then by \cite[Lemma 3.4(2)]{STA26} and lower semicontinuity we have $\dT(p,q)=\ang(p,q)\le\pi/2$ for all $p,q\in M$, so $\operatorname{diam}_{\tits}(M)\le\pi/2$. By \cref{lem:graph_tripod}(2), $H$ fixes a point in $C$, a contradiction.
+
+Thus $\theta_M\in(\pi/2,\pi]$. By \cref{prop:graph_arcs} applied to any antipodal pair in $S\times S$, $M$ contains a nondegenerate geodesic segment $\gamma([\pi-\theta_M,\theta_M])\subset C$ of length $2\theta_M-\pi>0$. Because the vertices of the metric graph $C$ are uniformly separated, this segment contains an open subinterval $J\subset M$ lying inside a single open edge of $C$ and having length $\lambda\in(0,\pi/2)$. Since $J$ is an open subinterval of an open edge of $C$, $J$ is open in the Tits topology on $C$, and its closure $\bar J\subset C$ is isometric to $[0,\lambda]$ with endpoints $a,b$.
+
+Pick three distinct points $p_1,p_2,p_3\in J\subset M$. By \cite[Lemma 3.4(1)]{STA26}, for each $i\in\{1,2,3\}$ the set $\{\zeta\in S:\ang(\zeta,p_i)=\theta_M\}$ has full $\nu$-measure. Intersecting these three full-measure sets gives a point $\zeta\in S\subset C$ with $\ang(\zeta,p_i)=\theta_M$ for $i=1,2,3$. Because $\operatorname{diam}_{\tits}(S)=\pi$, we have $\dT(\zeta,p_i)\le\pi$, and therefore
+\[
+\dT(\zeta,p_1)=\dT(\zeta,p_2)=\dT(\zeta,p_3)=\theta_M>\frac{\pi}{2}>\lambda.
+\]
+In particular $\zeta\notin\bar J$. Because $C$ is a length space and $J$ is open in $C$ with boundary $\{a,b\}$, every path in $C$ from $\zeta$ to a point $p(t)\in J$ ($t\in(0,\lambda)$) enters $J$ through $a$ or $b$; hence
+\[
+\dT(\zeta,p(t))=\min\bigl\{\dT(\zeta,a)+t,\;\dT(\zeta,b)+\lambda-t\bigr\}\qquad(t\in(0,\lambda)).
+\]
+Set $t_*=\frac{1}{2}(\dT(\zeta,b)-\dT(\zeta,a)+\lambda)$. This function is strictly increasing on $(0,t_*)$ and strictly decreasing on $(t_*,\lambda)$, so it attains the value $\theta_M$ at most twice on $(0,\lambda)$, contradicting $\dT(\zeta,p_1)=\dT(\zeta,p_2)=\dT(\zeta,p_3)=\theta_M$.
+\end{proof}
+
+\begin{remark}\label{rem:graph_weak_hyp}
+The proof of \cref{thm:metric_graph} uses only that $C$ is a complete $\mathrm{CAT}(1)$ space of topological dimension at most one (for the tripod lemma \cite[Lemma 2.4]{STA26}) in which every nondegenerate geodesic segment contains a Tits-open subinterval $J$.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:intro_4mfld}}{Theorem 1.1}: closed real-analytic \texorpdfstring{$4$}{4}-manifolds}\label{sub:real_analytic_4mfld}
+
+We now deduce the unconditional strong Tits alternative for all closed real-analytic $4$-manifolds of nonpositive sectional curvature.
+
+\begin{proof}[Proof of \cref{thm:intro_4mfld}]
+Let $M=X/\Gamma$ be a closed real-analytic $4$-manifold of nonpositive sectional curvature, where $X=\widetilde{M}$ is its universal cover (a $4$-dimensional real-analytic Hadamard manifold) and $\Gamma=\pi_1(M)$ acts freely and cocompactly by isometries on $X$.
+
+\emph{Case 1: $X$ has higher rank} (every geodesic in $X$ lies in a $2$-flat). By Ballmann's Rank Rigidity Theorem \cite{Bal85,BS87}, $X$ is either an irreducible symmetric space of rank at least two or a nontrivial metric product of lower-dimensional Hadamard manifolds. The smallest irreducible higher-rank symmetric space is $\mathrm{SL}_3(\RR)/\mathrm{SO}(3)$, which has dimension five, so no irreducible higher-rank symmetric space of dimension four exists. Therefore $X$ splits isometrically as $X=\RR^m\times X_1\times\dots\times X_k$ where each irreducible non-Euclidean factor $X_i$ is a Hadamard manifold of dimension $2$ or $3$ (hence of flat rank at most two, since a $3$-flat in a $3$-dimensional Hadamard manifold is open and closed, forcing the manifold to be $\RR^3$). Thus every subgroup of $\Gamma$ is virtually abelian or contains $\Ftwo$ by \cref{thm:intro_products} (proved independently in \cref{sec:products_izeki}).
+
+\emph{Case 2: $X$ has rank one.} Suppose for contradiction that a subgroup $H\le\Gamma$ is not virtually abelian and contains no $\Ftwo$. By \cite[Corollary 1.4]{Cap09} (Corollary~1.3 in the arXiv version; see also \cite[Corollary B]{AB98}), $H$ is not amenable; replacing $H$ by a finitely generated nonamenable subgroup, we may assume $H$ is finitely generated and nonamenable. Let $\mu$ be the uniform probability measure on a finite symmetric generating set of $H$. Because $H$ is nonamenable and acts properly discontinuously on $X$ (whose $\Gamma$-orbits grow at most exponentially), $(H,\mu)$ has positive linear drift on $X$ by Kesten's theorem, with hitting support $S=\operatorname{supp}\nu\subset\bd X$. By \cref{lem:diam_pi}(2), $\operatorname{diam}_{\tits}(S)=\pi$ and $S$ lies in a single $H$-invariant connected component $C$ of $\tits X$.
+
+By the classification of connected components of $\tits X$ due to Hummel and Schroeder \cite{HS98} (building on Schroeder \cite{Sch89}; see \cite[Theorems 2.5--2.7 and Section 5.2]{Xie04}), $C$ satisfies exactly one of the following five alternatives:
+\begin{enumerate}
+\item[(i)] $C$ is a single point;
+\item[(ii)] $C=\bd F$ for a maximal $2$-flat $F\subset X$;
+\item[(iii)] $C=\bd F$ for a maximal $3$-flat $F\subset X$;
+\item[(iv)] $C=\bigcup_{W\in\mathcal{W}^*}\bd W$, where $\mathcal{W}$ is the set of maximal $3$-dimensional higher-rank submanifolds of $X$ of the form $W=Q\times\RR$ ($Q$ a nonflat $2$-dimensional Hadamard manifold) and $\bigcup_{W\in\mathcal{W}^*}W$ is a connected component of $\bigcup_{W\in\mathcal{W}}W$;
+\item[(v)] $C$ is isometric to a closed interval of length strictly less than $\pi$.
+\end{enumerate}
+
+Alternatives (i) and (v) are impossible because $\operatorname{diam}_{\tits}(S)=\pi$.
+
+In alternatives (ii) and (iii), $H$ preserves $C=\bd F$ and therefore stabilizes the parallel set $P(F)\cong F\times Y$ of the flat $F$. Because $\bd P(F)\subset C=\bd F$, the transverse factor $Y$ contains no geodesic ray and is therefore bounded (as $Y$ is proper); hence $Y$ has a unique circumcenter $y_0\in Y$ fixed by $H$ \cite[Proposition II.2.7]{BH99}. Thus $H$ acts properly discontinuously by isometries on the Euclidean flat $F\times\{y_0\}\cong\RR^2$ or $\RR^3$; every discrete subgroup of $\Is(\RR^d)$ is virtually abelian (in particular amenable), contradicting nonamenability.
+
+It remains to treat alternative (iv). By \cite{Sch89,HS98} (see \cite[Theorems 2.5--2.6, Proposition 5.5, and Section 5.2]{Xie04}), each $W=Q\times\RR\in\mathcal{W}$ is closed (meaning $W/\operatorname{Stab}_\Gamma(W)$ is compact), there are only finitely many $\Gamma$-orbits in $\mathcal{W}$, any three distinct members of $\mathcal{W}$ have empty triple intersection, and any two intersecting members $W_1,W_2\in\mathcal{W}$ meet orthogonally in a $2$-flat $F=W_1\cap W_2=c_1\times\RR\subset Q_1\times\RR$ whose singular directions form a positive angle $\alpha_F\in(0,\pi/2]$. Since $\mathcal{W}$ has finitely many $\Gamma$-orbits, each wall stabilizer $\operatorname{Stab}_\Gamma(W)$ acts cocompactly on $W$, and $\mathcal{W}$ is locally finite, moving any intersection point of two walls into a compact fundamental domain in a fixed orbit representative shows that there are only finitely many $\Gamma$-orbits of pairs of intersecting walls, hence only finitely many singular angles $\alpha_F$, so $\alpha_{\min}:=\min\bigl(\{\pi\}\cup\{\alpha_F:F\text{ is an intersection }2\text{-flat}\}\bigr)>0$. Moreover, $C$ carries a metric graph structure with vertex set $V(C)=\{w(+\infty),w(-\infty):W\in\mathcal{W}^*\}$ (the pairs of singular poles of the walls $W\in\mathcal{W}^*$) in which each $\tits W\subset C$ embeds isometrically, distinct walls at graph distance $1$ intersect in $\tits(W_1\cap W_2)$, walls at graph distance $2$ intersect only in the poles of the intermediate wall, and walls at graph distance at least $3$ have disjoint boundaries. In particular, every edge of $C$ has length $\alpha_F$, $\pi-\alpha_F$, or $\pi$, hence at least $\alpha_{\min}>0$, $V(C)$ is discrete in $C$, each open edge is open in $C$, and $(C,\dT)$ carries the quotient length metric from its closed edges; thus $C$ is a complete $\mathrm{CAT}(1)$ metric graph with uniformly separated vertices.
+
+By \cref{thm:metric_graph}, $H$ must fix a point $\xi\in C$. Since $X$ is not isometric to $\RR^4$, $X$ has flat rank at most three, so \cref{thm:intro_centralizers}(1) immediately yields a contradiction. (Alternatively, without invoking \cref{thm:intro_centralizers}, $\xi\in C$ is either a pole of a unique wall $W\in\mathcal{W}^*$, or an interior point of an edge lying in a unique intersection $2$-flat $F=W_1\cap W_2$, or an interior point of a non-intersection meridian lying in a unique wall $W\in\mathcal{W}^*$. In the $2$-flat case $H$ preserves $F$ and is virtually abelian; in the wall cases $H\le\operatorname{Stab}_\Gamma(W)$ acts properly discontinuously on $W=Q\times\RR$ preserving the splitting, so $\ker(H\to\Is(\RR))$ is nonamenable and acts properly discontinuously on the nonflat cocompact $2$-dimensional Hadamard manifold $Q$---which is Gromov hyperbolic \cite[Theorem III.H.1.5]{BH99}---forcing $\Ftwo\le H$.) This contradiction completes the proof.
+\end{proof}
+
+\section{Products of flat-rank-two and spherical-building factors}\label{sec:products_izeki}
+
+In \cite[Theorem~3.1(1)]{STA26}, the strong Tits alternative was established for $\mathrm{CAT}(0)$ groups whose canonical product splitting consists of Euclidean factors, flat-rank-one factors, and factors whose Tits boundaries are thick spherical buildings. That argument could not accommodate factors of flat rank two with non-discrete projected actions, because the flat-rank-two proof of \cite[Section~2]{STA26} relied on proper discontinuity to produce a hyperbolic element on the factor in question and to eliminate boundary fixed points. Combining parallel-set stabilization with Izeki's zero-drift theorem \cite{Ize23} removes all discreteness assumptions on every factor and yields the following theorem, which is independent of unrefereed external preprints (relying only on published literature and the preprint-free portions of \cite{STA26}).
+
+\begin{theorem}\label{thm:all_rank_two_factors}
+Let $\Gamma$ be a group acting properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$. Let $X'\subset X$ be a minimal nonempty $\Gamma$-invariant closed convex subspace with canonical product splitting
+\[
+X'=\RR^m\times X_1\times\dots\times X_k
+\]
+as in \cite[Proposition~1.5(i) and Theorem~1.9]{CM09} (with $X'=\{c\}=\RR^0$ if $X$ is bounded \cite[Corollary~II.2.8]{BH99}), where $m\ge0$ and each $X_i$ is an irreducible unbounded non-Euclidean proper $\mathrm{CAT}(0)$ space. Suppose that for every $1\le i\le k$, either
+\begin{enumerate}
+\item[\textup{(i)}] $X_i$ has flat rank at most two, or
+\item[\textup{(ii)}] $(\bd X_i,\ang)$ is a thick metric spherical building without round sphere factor.
+\end{enumerate}
+Then every subgroup $H\le\Gamma$ is either virtually abelian or contains a nonabelian free subgroup $\Ftwo$.
+\end{theorem}
+
+\begin{remark}\label{rem:non_rank_one_ext}
+If one additionally invokes the rank-rigidity characterization \cite[Theorem~1.4 and Lemmas~4.1 and~4.3]{WTA26} (extending \cite{CLS26a,CLS26b} to non-discrete cocompact actions, where \cite[Lemma~4.1]{WTA26} supplies minimality and absence of boundary fixed points for $\Gamma_i$), then hypothesis~\textup{(ii)} of \cref{thm:all_rank_two_factors} holds automatically whenever the projected action $\Gamma_i\le\Is(X_i)$ of the finite-index factor-preserving subgroup $\Gamma_0\trianglelefteq\Gamma$ contains no rank-one isometry. Thus, conditionally on \cite{CLS26a,CLS26b}, \cref{thm:all_rank_two_factors} covers every $\mathrm{CAT}(0)$ group whose irreducible non-Euclidean factors each have either flat rank at most two or no rank-one isometry in $\Gamma_i$.
+\end{remark}
+
+Before proving \cref{thm:all_rank_two_factors}, we record the exact scope of \cite[Section~2]{STA26} when a group acts on a single cocompact flat-rank-two factor without assuming discreteness of the projected action.
+
+\begin{lemma}\label{lem:rank_two_factor_engine}
+Let $X_0$ be a proper $\mathrm{CAT}(0)$ space of flat rank two whose full isometry group $\Is(X_0)$ acts cocompactly on $X_0$. Let $H$ be a finitely generated group acting by semisimple isometries on $X_0$, equipped with a symmetric finite-support generating probability measure $\mu$ whose random walk has positive drift on $X_0$. Suppose that:
+\begin{enumerate}
+\item[\textup{(a)}] $H$ fixes no point in $\bd X_0$; and
+\item[\textup{(b)}] $H$ contains an element $g$ that acts on $X_0$ as a hyperbolic isometry.
+\end{enumerate}
+Then $H$ contains a nonabelian free subgroup $\Ftwo$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $H$ contains no $\Ftwo$. We verify that every step of \cite[Section~2]{STA26} applies directly to the action of $(H,\mu)$ on $X_0$ without requiring $H$ to act properly discontinuously on $X_0$.
+
+Since $(H,\mu)$ has positive drift on the proper $\mathrm{CAT}(0)$ space $X_0$, \cite[Section~3.1]{STA26} yields a hitting measure $\nu$ with compact support $S=\operatorname{supp}\nu\subset\bd X_0$ satisfying (R1)--(R3), and the proof of \cite[Lemma~2.2]{STA26} (which uses only (R1)--(R3) and \cite[Lemma~3.3]{STA26}, valid in any proper $\mathrm{CAT}(0)$ space) yields full distance range $R_S(\xi,\zeta)=[0,\pi]$ for $\nu\times\nu$-almost every $(\xi,\zeta)\in S\times S$. Hypothesis~(a) replaces \cite[Lemma~2.3]{STA26}, so $H$ fixes no point in $\bd X_0$.
+
+Because $X_0$ is proper and cocompact under $\Is(X_0)$ of flat rank two, we have $\dim\tits X_0=1$ by \cite[Theorem~C]{Kle99}, and there is a uniform bound $\Lambda<\infty$ on the distance between parallel flat planes in $X_0$. Consequently:
+\begin{itemize}
+\item \cite[Lemmas~2.4--2.6]{STA26} depend only on $\dim\tits X_0=1$, (R1)--(R3), and hypothesis~(a);
+\item \cite[Lemma~2.7 and Proposition~2.8]{STA26} depend only on properness and cocompactness of $\Is(X_0)$ on $X_0$ (using translates in $\Is(X_0)$ to bring exit points into a compact fundamental domain), the uniform parallel-plane separation bound $\Lambda<\infty$ (supplied by flat rank two), and the single hyperbolic translation preserving a flat half-plane;
+\item \cite[Proposition~2.9, Lemma~2.10, Corollary~2.11, Lemma~2.12, and Proposition~2.13]{STA26} use only properness of $X_0$, $\dim\tits X_0=1$, and the properties already established, yielding that $S$ is minimal under $H$ with $\theta_S=\pi$ and contains Tits geodesics of length $\pi$ between every antipodal pair.
+\end{itemize}
+Hypothesis~(b) supplies a hyperbolic element $g\in H$ on $X_0$, replacing \cite[Lemma~2.14]{STA26}. Let $c$ be an axis of $g$ and $P(c)=\RR\times Y_g$ its parallel set. Because $g$ is semisimple on $X_0$, its transverse component $\bar g\in\Is(Y_g)$ fixes a point of $Y_g$, so $\overline{\langle\bar g\rangle}\le\Is(Y_g)$ is compact. Thus \cite[Lemmas~2.15--2.16, Proposition~2.17, and Lemma~2.18]{STA26} hold verbatim, producing a flat plane $F\subset P(c)$ with $\sigma=\bd F\subset S$ and embedded local geodesics $\alpha_{k,l}^+$ off $\sigma$ of lengths tending to $\pi$ whose endpoints approach antipodal pairs $(\xi_k^+,\xi_k^-)$ in $\sigma$ with $\dT(\xi_k^+,g^+)\to0$. Finally, \cite[Proposition~2.19 and Lemma~2.20]{STA26} rely solely on properness of $X_0$, cocompactness of $\Is(X_0)$ (for $\operatorname{asrk}(\hat X_0)=2$ and the separation constant $\Lambda$), and powers of the single hyperbolic isometry $g$. The resulting flat half-planes contradict \cite[Lemma~2.20]{STA26}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:all_rank_two_factors}]
+If $X$ is bounded, then $\Gamma$ is finite and the conclusion is trivial. Assume $X$ is unbounded. By \cite[Theorem~C]{Kle99}, $X$ has finite geometric Tits dimension $\dim\tits X<\infty$, and the same holds for any closed convex subspace. A minimal nonempty closed convex $\Gamma$-invariant subspace $X'\subset X$ exists by Zorn's lemma (since every nonempty closed convex $\Gamma$-invariant subset meets a fixed compact fundamental domain), is boundary-minimal by \cite[Proposition~1.5(i)]{CM09}, and splits canonically as $X'=\RR^m\times X_1\times\dots\times X_k$ by \cite[Theorem~1.9]{CM09}. Let $\Gamma_0\trianglelefteq\Gamma$ be the finite-index subgroup preserving this product splitting factorwise \cite[Theorem~1.9]{CM09}. Since $\Gamma_0$ acts cocompactly on $X'$, each factor $X_i$ is proper and cocompact under its full isometry group $\Is(X_i)$, and therefore has finite geometric Tits dimension $d_i:=\dim\tits X_i=\operatorname{flat\,rank}(X_i)-1<\infty$ by \cite[Theorem~C]{Kle99} (with $d_i\ge0$ since each $X_i$ is unbounded).
+
+Let $H\le\Gamma$ be any subgroup, and suppose for contradiction that $H$ is not virtually abelian and contains no $\Ftwo$. By \cite[Corollary~1.4]{Cap09} (Corollary~1.3 in the arXiv version; see also \cite[Corollary~B]{AB98}), every amenable subgroup of $\Gamma$ is virtually abelian, so $H$ is nonamenable. Hence $H$ contains a finitely generated nonamenable subgroup $H'$, and $H_0:=H'\cap\Gamma_0$ has finite index in $H'$, so $H_0$ is finitely generated, nonamenable, and contains no $\Ftwo$.
+
+First eliminate the Euclidean factor $\RR^m$. The projection $H_0\to\Is(\RR^m)$ has image in the linear group $\Is(\RR^m)\le\mathrm{GL}_{m+1}(\RR)$ containing no $\Ftwo$, so its image is virtually solvable (hence amenable) by Tits's theorem \cite[Theorem~1]{Tit72}. Because $H_0$ is nonamenable, $\ker(H_0\to\Is(\RR^m))$ is nonamenable and therefore contains a finitely generated nonamenable subgroup $H_1\le\Gamma_0$. Fixing $o_0\in\RR^m$, $H_1$ fixes $o_0$ and acts properly discontinuously on $X_1\times\dots\times X_k$.
+
+We now argue by induction on a family of closed convex factor subspaces $W_1\subset X_1,\dots,W_k\subset X_k$. Consider any finitely generated nonamenable subgroup $H\le\Gamma_0$ without $\Ftwo$, together with a point $o_0\in\RR^m$ fixed by $H$, integers $r_i\ge0$, and closed convex $H$-invariant subspaces $W_i\subset X_i$ ($1\le i\le k$) such that:
+\begin{enumerate}
+\item[(I1)] for each $1\le i\le k$, there is an isometrically embedded closed convex product $P_i=\RR^{r_i}\times W_i\subset X_i$ stabilized by $H$ on which $H$ acts trivially on the $\RR^{r_i}$-factor (so $H$ fixes all coordinate endpoints of $\RR^{r_i}\times\{x\}$ and $W_i=\{0\}\times W_i\subset X_i$ isometrically and $H$-equivariantly, whence $Y:=W_1\times\dots\times W_k$ embeds isometrically and $H$-equivariantly into $\{o_0\}\times X_1\times\dots\times X_k\subset X'$);
+\item[(I2)] each $W_i$ is either a single point $\{x_i\}$ (fixed by $H$) or unbounded, and whenever $r_i=0$ and $W_i$ is unbounded we have $W_i=X_i$.
+\end{enumerate}
+Observe that~(I1) automatically implies that $H$ acts properly discontinuously on $Y$, since $H\le\Gamma$ acts properly discontinuously on $X'$. Moreover, whenever $W_i$ is unbounded, $\tits W_i$ is nonempty and $\tits P_i=S^{r_i-1}*\tits W_i\hookrightarrow\tits X_i$ (taking $S^{-1}=\emptyset$ when $r_i=0$), so $r_i+\dim\tits W_i\le\dim\tits X_i=d_i$; in particular $r_i\le d_i$ and $\dim\tits W_i\le d_i-r_i$.
+
+At the start, $H=H_1$, $r_i=0$, and $W_i=X_i$ for all $1\le i\le k$ satisfy~(I1)--(I2). Define the nonnegative integer complexity
+\[
+c(W_1,\dots,W_k;r_1,\dots,r_k):=\sum_{\substack{1\le i\le k\\ W_i\text{ not a point}}}(d_i+1-r_i)\in\NN_{\ge0}.
+\]
+Every unbounded factor contributes $d_i+1-r_i\ge1$. Notice that $c=0$ is impossible, for then every $W_i$ would be a point and $H$ would fix a point in $Y$, contradicting proper discontinuity of the infinite group $H$ on $Y$.
+
+Choose $(H,o_0,W_1,\dots,W_k,r_1,\dots,r_k)$ satisfying~(I1)--(I2) that minimizes $c$. Let $\mu$ be the uniform probability measure on a finite symmetric generating set of $H$ containing the identity. By~(I1), $H$-orbits in $Y$ sit isometrically inside $X'$, whose $\Gamma$-orbits grow at most exponentially. Since $H$ is nonamenable and acts properly discontinuously on $Y$, Kesten's theorem implies that the random walk $(H,\mu)$ has positive drift on $Y$. Because $d_Y\le\sum_{i=1}^k d_{W_i}$, the set
+\[
+I_+:=\bigl\{i\in\{1,\dots,k\}:\text{$(H,\mu)$ has positive drift on $W_i$}\bigr\}
+\]
+is nonempty, and every $i\in I_+$ has $W_i$ unbounded.
+
+\emph{Case 1: There exists $i\in I_+$ such that either $X_i$ has flat rank one, or $X_i$ satisfies~\textup{(ii)}, or $\dim\tits W_i=0$.}
+If $X_i$ has flat rank one or satisfies~\textup{(ii)}, then by~(I1) the distance function $d_{W_i}$ coincides with $d_{X_i}$ along $H$-orbits in $\{0\}\times W_i\subset X_i$, so $(H,\mu)$ has positive drift on $X_i$; applying \cite[Theorem~3.1(1)]{STA26} directly gives $\Ftwo\le H$, a contradiction. If $\dim\tits W_i=0$, then every two distinct points of $\bd W_i$ have Tits angle $\pi$; applying \cite[Lemma~3.4 and Proposition~3.5]{STA26} to $(H,\mu)$ acting on the proper $\mathrm{CAT}(0)$ space $W_i$ with positive drift yields $\Ftwo\le H$, a contradiction.
+
+\emph{Case 2: There exists an index $j\in\{1,\dots,k\}$ with $W_j$ unbounded such that $H$ fixes a point $\xi\in\bd W_j$.}
+Choose a basepoint $y_0=(o_1,\dots,o_k)\in Y$ and a geodesic ray $r_0:[0,\infty)\to W_j$ from $o_j$ to $\xi$, and regard $r_0$ as a ray $R_0:[0,\infty)\to X'$ with constant coordinate $o_0\in\RR^m$, constant coordinates $o_i\in W_i\subset X_i$ for $i\ne j$, and coordinate $(0,r_0(t))\in\RR^{r_j}\times W_j=P_j\subset X_j$. Since $H$ fixes $\xi\in\bd X'$, parallel-set stabilization \cite[Lemma~3.9]{STA26} applied to $H\le\Gamma_0$ on $X'$ and the ray $R_0$ produces $\gamma\in\Gamma_0$, a sequence $(g_n)$ in $\Gamma_0$, and $t_n\to\infty$ such that $g_n h g_n^{-1}=\gamma h\gamma^{-1}$ for all $h\in H$ and $n\ge1$, and $g_n r_0(t_n+\cdot)$ converges locally uniformly on $\RR$ to a geodesic line $\tilde\sigma:\RR\to X_j$. Set $H':=\gamma H\gamma^{-1}\le\Gamma_0$.
+
+As in \cite[Proof of Theorem~3.1]{STA26}, the isometrically embedded half-$(r_j+1)$-flats
+\[
+\Phi_n:\RR^{r_j}\times[-t_n,\infty)\longrightarrow X_j,\qquad (s_1,\dots,s_{r_j},t)\longmapsto g_n\bigl((s_1,\dots,s_{r_j}),\,r_0(t_n+t)\bigr)
+\]
+have $\Phi_n(0,\dots,0)=g_n r_0(t_n)$ staying in a bounded ball of $X_j$, so along a subsequence they converge locally uniformly to an $(r_j+1)$-flat $F_{j,r_j+1}:\RR^{r_j+1}\to X_j$ whose coordinate endpoints $(\tilde\eta_a,\tilde\eta_a')$ ($1\le a\le r_j+1$) are all fixed by $H'$. By iterated application of \cite[Theorem~II.2.14]{BH99} (exactly as in \cite[Proof of Theorem~3.1]{STA26}), the iterated parallel set
+\[
+P_j':=\bigcap_{a=1}^{r_j+1}P(\tilde\eta_a,\tilde\eta_a')\subset X_j
+\]
+is closed and convex, splits isometrically as $\RR^{r_j+1}\times W_j'$ (with $W_j'$ proper), and is stabilized by $H'$, which acts on the $\RR^{r_j+1}$-factor by the signed Busemann homomorphism $\beta:H'\to\RR^{r_j+1}$. Since $\RR^{r_j+1}$ is abelian (hence amenable) and $H'$ is nonamenable, $\ker\beta$ is nonamenable and contains a finitely generated nonamenable subgroup $H_1'\le\ker\beta$.
+
+For each $i\ne j$, the conjugate $H_1'\le\gamma H\gamma^{-1}$ fixes $\gamma(o_0)\in\RR^m$ and stabilizes the isometric translates $\gamma(P_i)=\RR^{r_i}\times\gamma(W_i)\subset X_i$ acting trivially on the $\RR^{r_i}$-factor; on factor~$j$, $H_1'$ stabilizes $P_j'=\RR^{r_j+1}\times W_j'$ acting trivially on the $\RR^{r_j+1}$-factor. Put $\tilde W_i:=\gamma(W_i)$ and $\tilde r_i:=r_i$ for $i\ne j$. On factor~$j$:
+\begin{itemize}
+\item if $W_j'$ is unbounded, set $\tilde W_j:=W_j'$ and $\tilde r_j:=r_j+1$;
+\item if $W_j'$ is bounded (which holds automatically if $r_j+1>d_j$), then $W_j'$ has a unique $H_1'$-fixed circumcenter $x_j'\in W_j'$ by \cite[Proposition~II.2.7]{BH99}, and we set $\tilde W_j:=\{x_j'\}$ and $\tilde r_j:=0$ (with $\tilde P_j=\tilde W_j=\{x_j'\}$).
+\end{itemize}
+In both subcases, $(H_1',\gamma(o_0),\tilde W_1,\dots,\tilde W_k,\tilde r_1,\dots,\tilde r_k)$ satisfies~(I1)--(I2) and has strictly smaller complexity than $c$, contradicting minimality of $c$.
+
+\emph{Case 3: There exists an unbounded factor $W_j$ with $j\notin I_+$ (zero drift on $W_j$), and Case~2 does not occur.}
+Because $W_j$ is a proper $\mathrm{CAT}(0)$ space, $\mu$ is symmetric and finitely supported (hence has finite second moment on $W_j$), $(H,\mu)$ has zero drift on $W_j$, and $H$ fixes no point of $\bd W_j$ (as Case~2 fails), Izeki's zero-drift theorem \cite[Theorem~A]{Ize23} produces an $H$-invariant flat subspace $F\subset W_j$ isometric to $\RR^r$ for some $r\ge0$. Because $\Is(F)\le\mathrm{GL}_{r+1}(\RR)$ is linear and $H$ contains no $\Ftwo$, Tits's theorem \cite[Theorem~1]{Tit72} implies that the image of $H\to\Is(F)$ is virtually solvable, hence amenable. Thus $\ker(H\to\Is(F))$ is nonamenable and contains a finitely generated nonamenable subgroup $H_1'\le H$ fixing a point $x_j\in F\subset W_j$. Replacing $W_j$ by $\{x_j\}$ (and setting $\tilde r_j:=0$, keeping all other $W_i,r_i$ unchanged) preserves~(I1)--(I2) and strictly decreases $c$, contradicting minimality of $c$.
+
+\emph{Case 4: None of Cases~1--3 occurs.}
+Then every unbounded $W_i$ belongs to $I_+$. By exclusion of Case~1, for every $i\in I_+$ the space $X_i$ has flat rank two ($d_i=1$) and $\dim\tits W_i\ge1$; since $\dim\tits W_i\le d_i-r_i=1-r_i$, this forces $r_i=0$ and hence $W_i=X_i$ by~(I2). Since all $W_i$ with $i\notin I_+$ are single points fixed by $H$, $H$ acts properly discontinuously on the product $Y_+:=\prod_{i\in I_+}X_i$ with positive drift on $Y_+$ (and on each factor $X_i$, $i\in I_+$). By \cite[Corollary~II.2.8]{BH99}, the orders of finite-order elements of $\Gamma$ are uniformly bounded by some $k_0<\infty$, and every element of $\Gamma$ is semisimple on $X'$ by \cite[Proposition~II.6.10(2)]{BH99}. Notice that any element of $H$ acting elliptically on $Y_+$ fixes a point of $Y_+$, hence fixes a point of $X'$ (since $H$ fixes $o_0\in\RR^m$ and each $x_i$ for $i\notin I_+$), and therefore has finite order at most $k_0$. Applying \cite[Lemma~2.14]{STA26} to $(H,\mu)$ acting on $Y_+$ (whose proof uses only properness of $Y_+$, positive drift, the random-walk properties (R1)--(R2) of \cite[Section~3.1]{STA26}, semisimplicity, and the uniform bound $k_0$ on orders of elliptic elements) yields an element $g\in H$ that acts as a hyperbolic isometry of $Y_+$.
+
+By \cite[Proposition~II.6.9]{BH99}, each coordinate $g_i\in\Is(X_i)$ ($i\in I_+$) is semisimple. If every $g_i$ ($i\in I_+$) were elliptic, fixing a point $x_i\in X_i$, then $g$ would fix $(x_i)_{i\in I_+}\in Y_+$, contradicting that $g$ is hyperbolic on $Y_+$. Hence there exists $i_0\in I_+$ such that $g_{i_0}$ is a hyperbolic isometry of $X_{i_0}$. Since $i_0\in I_+$, $(H,\mu)$ has positive drift on $X_{i_0}$, and since Case~2 does not occur, $H$ fixes no point in $\bd X_{i_0}$. Applying \cref{lem:rank_two_factor_engine} to $(H,\mu)$ acting on $X_{i_0}$ gives $\Ftwo\le H$, a contradiction.
+\end{proof}
+
+\section{Centralizers, normalizers of free abelian subgroups, and tree actions}\label{sec:centralizers}
+
+In arbitrary flat rank, the centralizer $C_\Gamma(A)$ of a free abelian subgroup $A\cong\ZZ^d$ acts geometrically on its minimal set $\operatorname{Min}(A)=\RR^d\times Y$, and its quotient $C_\Gamma(A)/A$ acts geometrically on the lower-rank transverse factor $Y$ via the Flat Torus Theorem. Combined with \cref{thm:all_rank_two_factors} and a direct, preprint-free extraction of hyperbolic centralizer elements, this resolves the strong Tits alternative for all subgroups with infinite centralizer or a finite boundary orbit in flat rank three, as well as for all subgroups of normalizers of free abelian subgroups of rank at least $n-2$ in arbitrary flat rank $n$.
+
+\begin{lemma}\label{lem:cocompact_D}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$, and let $H\le\Gamma$ be a finitely generated subgroup.
+\begin{enumerate}
+\item[\textup{(1)}] If $H$ fixes a point $\xi\in\bd X$, then its centralizer $C_\Gamma(H)$ contains a hyperbolic element.
+\item[\textup{(2)}] If $C_\Gamma(H)$ is infinite, then $H$ fixes a point in $\bd X$, and in particular $C_\Gamma(H)$ contains a hyperbolic element.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first prove~\textup{(1)}. Let $r_0:[0,\infty)\to X$ be a geodesic ray pointing to $\xi$. By parallel-set stabilization \cite[Lemma~3.9]{STA26}, there exist $\gamma\in\Gamma$, a sequence $(g_n)$ in $\Gamma$, and $t_n\to\infty$ such that $g_n h g_n^{-1}=\gamma h\gamma^{-1}$ for all $h\in H$ and all $n\ge1$, and the translated rays $s\mapsto g_n r_0(t_n+s)$ converge locally uniformly on $\RR$ to a geodesic line $\sigma:\RR\to X$. Put $H':=\gamma H\gamma^{-1}$ and $p:=\sigma(0)$. For every $n,m\ge1$ and every $h\in H$, we have
+\[
+(g_n g_m^{-1})(\gamma h\gamma^{-1})(g_n g_m^{-1})^{-1}
+=g_n g_m^{-1}(g_m h g_m^{-1})g_m g_n^{-1}
+=g_n h g_n^{-1}
+=\gamma h\gamma^{-1},
+\]
+so $u_{n,m}:=g_n g_m^{-1}\in C_\Gamma(H')$.
+
+Fix any integer $R\ge10$. By local uniform convergence of $g_k r_0(t_k+\cdot)$ to $\sigma$, choose $m$ so large that $t_m>R$ and
+\[
+d\bigl(g_k r_0(t_k+s),\,\sigma(s)\bigr)<1
+\qquad\text{for all $k\ge m$ and all $s\in[-R,R]$.}
+\]
+Then choose $n>m$ with $\Delta:=t_n-t_m>10R$, and set $u:=u_{n,m}=g_n g_m^{-1}\in C_\Gamma(H')$, $x:=g_m r_0(t_m)$, and $x':=g_n r_0(t_n)$. Note that $d(p,x)<1$ and $d(p,x')<1$, while
+\[
+y:=u(x)=g_n r_0(t_m)=g_n r_0(t_n-\Delta)
+\qquad\text{and}\qquad
+z':=u^{-1}(x')=g_m r_0(t_n)=g_m r_0(t_m+\Delta).
+\]
+Consider the two unit-speed geodesic segments $c_1,c_2:[0,\Delta]\to X$ defined by $c_1(t):=g_n r_0(t_n-t)$ (from $x'$ to $y$) and $c_2(t):=g_m r_0(t_m+t)$ (from $x$ to $z'$). By convexity of the $\mathrm{CAT}(0)$ metric \cite[Proposition~II.2.2]{BH99}, the function $\phi(t):=d(c_1(t),c_2(t))$ is convex on $[0,\Delta]$. We have $\phi(0)=d(x',x)\le d(x',p)+d(p,x)<2$, and since $d(c_1(R),\sigma(-R))<1$ and $d(c_2(R),\sigma(R))<1$,
+\[
+\phi(R)=d(c_1(R),c_2(R))\ge d(\sigma(-R),\sigma(R))-2=2R-2.
+\]
+Convexity of $\phi$ on $[0,\Delta]$ (with $0<R<\Delta$) therefore gives
+\[
+\frac{\phi(\Delta)-\phi(0)}{\Delta}\ge\frac{\phi(R)-\phi(0)}{R}>\frac{2R-4}{R}=2-\frac{4}{R},
+\]
+so $d(y,z')=\phi(\Delta)>(2-4/R)\Delta$. Since $d(x',y)=\Delta$, $d(p,x')<1$, $d(up,y)=d(p,x)<1$, and $d(u^{-1}p,z')=d(p,x')<1$, the triangle inequality yields
+\[
+\Delta-2<d(p,up)<\Delta+2
+\qquad\text{and}\qquad
+d(p,u^2p)=d(up,u^{-1}p)\ge d(y,z')-2>\Bigl(2-\frac{4}{R}\Bigr)\Delta-2.
+\]
+As $R\to\infty$ (with $\Delta>10R$), we obtain elements $u_R\in C_\Gamma(H')$ with $d_R:=d(p,u_R p)\to\infty$ and $d(p,u_R^2 p)/d_R\to2$.
+
+We claim that $u_R$ has infinite order for all sufficiently large $R$. By \cite[Corollary~II.2.8]{BH99}, the orders of finite-order elements of $\Gamma$ are bounded above by some $k_0<\infty$. If $u_R$ had finite order for arbitrarily large $R$, passing to a subsequence with constant order $k\le k_0$ and taking a nonprincipal ultralimit of the rescaled spaces $(X,p,d/d_R)$ produces a $\mathrm{CAT}(0)$ space containing points $x_i=\lim_\omega u_R^i p$ ($i\in\ZZ$) with $d(x_i,x_{i+1})=1$, $d(x_i,x_{i+2})=2$, and $x_{i+k}=x_i$. The first two conditions force the segments $[x_i,x_{i+1}]$ to concatenate into a geodesic line, contradicting $x_{i+k}=x_i$. Hence some $u_R\in C_\Gamma(H')$ has infinite order. Since $\Gamma$ acts properly discontinuously by semisimple isometries \cite[Proposition~II.6.10(2)]{BH99}, every infinite-order element of $\Gamma$ is hyperbolic. Thus $c:=\gamma^{-1}u_R\gamma\in C_\Gamma(H)$ is hyperbolic.
+
+For~\textup{(2)}, let $F\subset H$ be a finite generating set, fix $o\in X$, put $R:=\max_{s\in F}d(o,so)$, and define
+\[
+D(F,R):=\bigl\{x\in X:\max_{s\in F}d(x,sx)\le R\bigr\}.
+\]
+By convexity of displacement functions \cite[Proposition~II.6.2]{BH99}, $D(F,R)$ is a closed convex subset of $X$ (hence proper), and $o\in D(F,R)$. Every $g\in C_\Gamma(H)$ preserves $D(F,R)$, since $d(gx,sgx)=d(gx,gsx)=d(x,sx)$. Because $C_\Gamma(H)$ is infinite and acts properly discontinuously on $X$, the orbit $C_\Gamma(H)\cdot o\subset D(F,R)$ is unbounded. Choosing $x_n\in D(F,R)$ with $d(o,x_n)\to\infty$, properness of $D(F,R)$ yields a subsequence of the geodesic segments $[o,x_n]\subset D(F,R)$ converging locally uniformly to a geodesic ray $r:[0,\infty)\to D(F,R)$. For every $s\in F$ and $t\ge0$, $d(r(t),sr(t))\le R$, so $s$ fixes $\xi:=r(+\infty)\in\bd X$. Hence $H$ fixes $\xi\in\bd X$, and~\textup{(1)} yields a hyperbolic element in $C_\Gamma(H)$.
+\end{proof}
+
+\begin{proposition}\label{prop:minset_quotient}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$, and let $A\cong\ZZ^d\le\Gamma$ ($d\ge1$) be a free abelian subgroup. Then:
+\begin{enumerate}
+\item[\textup{(1)}] $\operatorname{Min}(A)$ is a nonempty closed convex subset of $X$ splitting isometrically as $\operatorname{Min}(A)=\RR^d\times Y$, where $Y$ is a proper $\mathrm{CAT}(0)$ space of flat rank at most $\operatorname{flat\,rank}(X)-d$ and $A$ acts trivially on $Y$ and as a cocompact lattice of translations on $\RR^d$;
+\item[\textup{(2)}] $C_\Gamma(A)$ preserves the splitting $\RR^d\times Y$, and the induced action of the quotient $Q:=C_\Gamma(A)/A$ on $Y$ is properly discontinuous and cocompact;
+\item[\textup{(3)}] the centralizer $C_\Gamma(A)$ has finite index in the normalizer $N_\Gamma(A)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~\textup{(1)} is the Flat Torus Theorem \cite[Theorem~II.7.1]{BH99}; any $r$-flat $E\subset Y$ yields an isometrically embedded $(d+r)$-flat $\RR^d\times E\subset\operatorname{Min}(A)\subset X$, giving $\operatorname{flat\,rank}(Y)\le\operatorname{flat\,rank}(X)-d$.
+
+For~\textup{(2)}, \cite[Theorem~II.7.1(4)]{BH99} shows that $C_\Gamma(A)$ preserves $\operatorname{Min}(A)=\RR^d\times Y$ and its splitting. To verify directly that $C_\Gamma(A)$ acts cocompactly on $\operatorname{Min}(A)$, fix a finite basis $F=\{a_1,\dots,a_d\}$ of $A$ and a compact set $K_0\subset X$ with $\Gamma K_0=X$. For any $x\in\operatorname{Min}(A)$, pick $g\in\Gamma$ with $gx\in K_0$; then $d(gx,(g a_i g^{-1})gx)=\tau(a_i)$ for every $i$, so proper discontinuity of $\Gamma\curvearrowright X$ allows only finitely many conjugacy tuples $(g a_1 g^{-1},\dots,g a_d g^{-1})$. Choosing one representative $g_r\in\Gamma$ per occurring tuple, we obtain $g_r^{-1}g\in C_\Gamma(A)$ mapping $x$ into the compact set $\bigcup_r g_r^{-1}K_0$, proving cocompactness. Since $A$ acts trivially on $Y$, the projected action $C_\Gamma(A)\to\Is(Y)$ factors through $Q=C_\Gamma(A)/A$. Projecting a compact fundamental domain for $C_\Gamma(A)\curvearrowright\RR^d\times Y$ onto $Y$ shows that $Q$ acts cocompactly on $Y$. To check proper discontinuity of $Q\curvearrowright Y$, let $K\subset Y$ be compact and let $B\subset\RR^d$ be a compact fundamental domain for the cocompact lattice action $A\curvearrowright\RR^d$. If $q=gA\in Q$ satisfies $q(K)\cap K\ne\emptyset$, pick $x_0\in B$ and $y_0\in K$ with $g_Y(y_0)\in K$ (writing $g=(g_\RR,g_Y)$ on $\RR^d\times Y$). Since $A\cdot B=\RR^d$, there exists $a\in A$ with $a g_\RR(x_0)\in B$. Then the representative $ag\in C_\Gamma(A)$ of the coset $q$ satisfies $(ag)(x_0,y_0)\in B\times K$, so $(ag)(B\times K)\cap(B\times K)\ne\emptyset$. Since $B\times K\subset X$ is compact and $C_\Gamma(A)\le\Gamma$ acts properly discontinuously on $X$, there are only finitely many such elements $ag\in C_\Gamma(A)$, hence only finitely many such cosets $q\in Q$.
+
+For~\textup{(3)}, let $\phi:N_\Gamma(A)\to\operatorname{Aut}(A)\cong\mathrm{GL}_d(\ZZ)$ be the conjugation homomorphism, whose kernel is $C_\Gamma(A)$. On $A\cong\ZZ^d$, the translation length $\tau(a):=\inf_{x\in X}d(x,ax)$ equals the Euclidean norm $\|v(a)\|$ of the translation vector $v(a)\in\RR^d$ of $a$ on the $\RR^d$-factor of $\operatorname{Min}(A)$. Since $A$ is a lattice in $\RR^d$, the map $a\mapsto\tau(a)^2$ extends to a positive-definite quadratic form $Q_A$ on $A\otimes_\ZZ\RR\cong\RR^d$. Because $\tau(gag^{-1})=\tau(a)$ for every $g\in N_\Gamma(A)$ and $a\in A$, the image $\phi(N_\Gamma(A))$ preserves $Q_A$. As $A$ is discrete in $A\otimes_\ZZ\RR$ and $Q_A$ is positive-definite, each basis vector of $A$ has only finitely many images of the same $Q_A$-norm in $A$, so $\phi(N_\Gamma(A))$ is finite and $[N_\Gamma(A):C_\Gamma(A)]<\infty$.
+\end{proof}
+
+\begin{theorem}\label{thm:centralizers}
+Let $\Gamma$ act properly discontinuously and cocompactly by isometries on a proper $\mathrm{CAT}(0)$ space $X$ of flat rank $n$.
+\begin{enumerate}
+\item[\textup{(1)}] Let $A\cong\ZZ^d\le\Gamma$ ($d\ge1$) with $\operatorname{Min}(A)=\RR^d\times Y$ as in \cref{prop:minset_quotient}. If the geometric action $C_\Gamma(A)/A\curvearrowright Y$ satisfies the hypothesis of \cref{thm:all_rank_two_factors}---in particular, whenever $d\ge n-2$---then every subgroup $H\le N_\Gamma(A)$ is either virtually abelian or contains $\Ftwo$.
+\item[\textup{(2)}] Suppose that $n=\operatorname{flat\,rank}(X)\le3$. Let $H\le\Gamma$ be any subgroup (not assumed finitely generated) such that either $C_\Gamma(H)$ is infinite or $H$ has a finite orbit in $\bd X$. Then $H$ is either virtually abelian or contains $\Ftwo$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\textup{(1)}, let $H\le N_\Gamma(A)$ and set $H_0:=H\cap C_\Gamma(A)$, which has finite index in $H$ by \cref{prop:minset_quotient}(3). Let $\pi:C_\Gamma(A)\to Q=C_\Gamma(A)/A$ be the quotient map. When $d\ge n-2$, \cref{prop:minset_quotient}(1) gives $\operatorname{flat\,rank}(Y)\le2$, so $Q\curvearrowright Y$ satisfies \cref{thm:all_rank_two_factors} (indeed, directly \cite[Theorem~1.1]{STA26}). In all cases, \cref{thm:all_rank_two_factors} implies that $\pi(H_0)\le Q$ is either virtually abelian or contains $\Ftwo$. If $\pi(H_0)$ contains $\Ftwo$, lifting two free generators gives $\Ftwo\le H_0\le H$. If $\pi(H_0)$ is virtually abelian, then $H_0$ is an extension of the amenable group $\pi(H_0)$ by the abelian group $H_0\cap A$, so $H_0$ (and hence $H$) is amenable, hence virtually abelian by \cite[Corollary~1.4]{Cap09} (arXiv version Corollary~1.3; see also \cite[Corollary~B]{AB98}).
+
+For~\textup{(2)}, suppose $n\le3$ and let $H\le\Gamma$ contain no $\Ftwo$. We show that every finitely generated subgroup $H_0\le H$ is virtually abelian; it then follows that $H$ is locally virtually abelian, hence amenable, hence virtually abelian by \cite[Corollary~1.4]{Cap09}. Let $H_0\le H$ be finitely generated.
+\begin{itemize}
+\item If $C_\Gamma(H)$ is infinite, then $C_\Gamma(H_0)\supset C_\Gamma(H)$ is infinite, so \cref{lem:cocompact_D}(2) produces a hyperbolic element $c\in C_\Gamma(H_0)$; put $H_1:=H_0$.
+\item If $H$ has a finite orbit in $\bd X$, then $H_0$ has a finite orbit in $\bd X$, so a finite-index subgroup $H_1\le H_0$ (still finitely generated) fixes a point $\xi\in\bd X$; by \cref{lem:cocompact_D}(1), $C_\Gamma(H_1)$ contains a hyperbolic element $c$.
+\end{itemize}
+In either case, $A:=\langle c\rangle\cong\ZZ$ has $d=1\ge n-2$ (since $n\le3$) and $H_1\le C_\Gamma(A)\le N_\Gamma(A)$. Since $\Ftwo\not\le H_1$, part~\textup{(1)} shows that $H_1$, and hence $H_0$, is virtually abelian.
+\end{proof}
+
+We also record the elementary closure of the strong Tits alternative under simplicial actions on trees, which immediately extends \cref{thm:intro_4mfld,thm:all_rank_two_factors,thm:centralizers} to $\mathrm{CAT}(0)$ groups acting simplicially on trees. In particular, this covers all higher-dimensional graph manifolds whose fundamental groups are $\mathrm{CAT}(0)$ groups: each vertex stabilizer is an extension of a (possibly non-uniform) hyperbolic lattice in $\Is(\mathbb{H}^{d_v})$ by a free abelian torus group, so every finitely generated subgroup without $\Ftwo$ is virtually solvable by Tits's theorem \cite[Theorem~1]{Tit72}; hence every subgroup of a vertex stabilizer without $\Ftwo$ is amenable and therefore virtually abelian by \cite[Corollary~1.4]{Cap09}, after which \cref{prop:tree_closure} applies directly.
+
+\begin{proposition}\label{prop:tree_closure}
+Let $\Gamma$ be a $\mathrm{CAT}(0)$ group acting by simplicial isometries (tree automorphisms) on a simplicial tree $T$ (not assumed locally finite). Suppose that every vertex stabilizer $\Gamma_v$ ($v\in T$) satisfies the strong Tits alternative: every subgroup of $\Gamma_v$ is either virtually abelian or contains $\Ftwo$. Then $\Gamma$ itself satisfies the strong Tits alternative.
+\end{proposition}
+
+\begin{proof}
+Passing to the barycentric subdivision of $T$, we may assume that $\Gamma$ acts simplicially on $T$ without edge inversions: for any new midpoint vertex $m$ of an edge $e=[v,w]$ of $T$, the stabilizer $\Gamma_m$ contains the pointwise edge stabilizer $\Gamma_v\cap\Gamma_w\le\Gamma_v$ as a subgroup of index at most two, so $\Gamma_m$ inherits the strong Tits alternative from $\Gamma_v$. Let $H\le\Gamma$ be any subgroup, and suppose that $H$ contains no $\Ftwo$. We recall the following standard fact for a simplicial action without inversions on a simplicial tree $T$:
+\begin{itemize}
+\item If $g,h\in H$ are elliptic with disjoint fixed subtrees $\operatorname{Fix}(g),\operatorname{Fix}(h)$, and $[u,v]$ is the shortest bridge between them ($u\in\operatorname{Fix}(g)$, $v\in\operatorname{Fix}(h)$, $L=d(u,v)>0$), then $gh$ translates along the geodesic line containing $[v,u]\cup[u,g(v)]$ by distance $2L>0$, so $gh$ is hyperbolic on $T$. Hence if every element of a finitely generated subgroup $H_0\le H$ is elliptic, the fixed subtrees of its generators intersect pairwise, so by Helly's property for subtrees of a tree, $H_0$ fixes a vertex of $T$.
+\end{itemize}
+
+\emph{Case 1: Every element of $H$ is elliptic on $T$.}
+By the observation above, every finitely generated subgroup $H_0\le H$ fixes a vertex $v\in T$, hence lies in $\Gamma_v$. Since $\Ftwo\not\le H_0$, the hypothesis on $\Gamma_v$ implies that $H_0$ is virtually abelian (in particular amenable). Therefore $H$ is amenable, hence virtually abelian by \cite[Corollary~1.4]{Cap09}.
+
+\emph{Case 2: $H$ contains a hyperbolic isometry $g$ of $T$, with axis $\ell_g$ and endpoints $g^\pm\in\bd T$.}
+If $H$ preserves $\{g^+,g^-\}$, then an index-at-most-two subgroup $H_0\le H$ preserves $\ell_g$, and $\ker(H_0\to\Is(\ell_g))$ fixes every vertex of $\ell_g$, hence lies in a vertex stabilizer $\Gamma_v$ and is virtually abelian; as $\Is(\ell_g)$ is amenable, $H_0$ (hence $H$) is amenable and therefore virtually abelian by \cite[Corollary~1.4]{Cap09}.
+
+If $H$ fixes a single end $\xi\in\bd T$, then the Busemann homomorphism $\beta_\xi:H\to\ZZ$ toward $\xi$ has kernel consisting solely of elliptic isometries of $T$ (every element of $\ker\beta_\xi$ fixes a subray pointing to $\xi$). By Case~1 applied to $\ker\beta_\xi$, $\ker\beta_\xi$ is virtually abelian (amenable), so $H$ is amenable and hence virtually abelian by \cite[Corollary~1.4]{Cap09}.
+
+Otherwise, $H$ fixes no end of $T$ and does not preserve $\{g^+,g^-\}$. Choose $f_1\in H$ with $f_1(\{g^+,g^-\})\ne\{g^+,g^-\}$; replacing $g$ by $g^{-1}$ if needed, we have $q:=f_1(g^+)\notin\{g^+,g^-\}$. If $f_1(g^-)\notin\{g^+,g^-\}$ as well, set $f:=f_1$. Otherwise $p:=f_1(g^-)\in\{g^+,g^-\}$, and let $p'$ be the other element of $\{g^+,g^-\}\setminus\{p\}$. Then $h_1:=f_1 g f_1^{-1}\in H$ is hyperbolic on $T$ with attracting end $q\notin\{g^+,g^-\}$ and repelling end $p$, attracting $\bd T\setminus\{p\}$ to $q$. Since $H$ does not fix $p$, choose $f_2\in H$ with $f_2(p)\ne p$. If $f_2(p')\ne p$, put $f_3:=f_2$; if $f_2(p')=p$, put $f_3:=f_2 f_1$. In the latter case, $f_1(\{p,p'\})=\{q,p\}$ does not contain $p'$, so the bijection $f_2$ maps both $f_1(p)$ and $f_1(p')$ off $p$. Thus in all cases both $f_3(g^+)$ and $f_3(g^-)$ lie in $\bd T\setminus\{p\}$. For sufficiently large $N\in\NN$, the element $f:=h_1^N f_3\in H$ maps both $g^+$ and $g^-$ into a neighborhood of $q$ in $\bd T$ disjoint from $\{g^+,g^-\}$. Thus $g$ and $h:=fgf^{-1}\in H$ are hyperbolic isometries of $T$ with disjoint endpoint pairs $\{g^+,g^-\}\cap\{h^+,h^-\}=\emptyset$. Their axes have bounded overlap in $T$, so sufficiently high powers $g^m,h^m$ generate a free group $\Ftwo\le H$ by ping-pong on $\bd T$, a contradiction.
+\end{proof}
+
+\section{Non-cocompact low-rank convex carriers}\label{sec:carriers}
+
+In this section we prove \cref{thm:intro_carrier}: inside any proper cocompact $\mathrm{CAT}(0)$ space $X$ of arbitrary flat rank, the flat-rank-two strong Tits alternative of \cite[Theorem 1.1]{STA26} extends verbatim to every subgroup preserving a closed convex subset $W\subset X$ whose asymptotic cones have compact topological dimension at most two, with no cocompactness assumption on $\Is(W)$.
+
+\subsection{Asymptotic cones, Tits dimension, and parallel-flat separation}\label{sub:carrier_prelim}
+
+For a metric space $Z$, the \emph{compact topological dimension} of $Z$ is the supremum of the covering dimensions $\dim K$ over all compact subsets $K\subset Z$. We say that a sequence of nonempty closed subsets $A_j\subset X$ converges in the \emph{local Hausdorff (Chabauty--Fell) topology} to a nonempty closed subset $A_\infty\subset X$ if the distance functions $d(\cdot,A_j)$ converge locally uniformly on $X$ to $d(\cdot,A_\infty)$ (equivalently, every point of $A_\infty$ is a limit of points $x_j\in A_j$ and every cluster point of a sequence $x_{j_k}\in A_{j_k}$ belongs to $A_\infty$). Because $X$ is proper, any sequence of closed convex subsets $A_j\subset X$ meeting a fixed compact set $K\subset X$ has $1$-Lipschitz distance functions $d(\cdot,A_j)$ that are uniformly bounded on every bounded subset of $X$, so by the Arzel\`a--Ascoli theorem a subsequence converges locally uniformly to a $1$-Lipschitz function $f_\infty$. Setting $A_\infty:=f_\infty^{-1}(0)$ yields a nonempty closed convex limit with $f_\infty=d(\cdot,A_\infty)$ (for each $x\in X$, nearest-point projections $y_j\in A_j$ of $x$ stay bounded and subconverge to a point $y_\infty\in A_\infty$ with $d(x,y_\infty)=f_\infty(x)$, and convexity passes to $A_\infty$ via limits of geodesic segments); moreover, any isometry preserving every $A_j$ preserves $f_\infty$ and hence $A_\infty$.
+
+\begin{lemma}\label{lem:carrier_dim_and_limits}
+Let $X$ be a proper $\mathrm{CAT}(0)$ space and let $W\subset X$ be a nonempty closed convex subset such that every asymptotic cone of $W$ (with arbitrary moving basepoints) has compact topological dimension at most two. Then:
+\begin{enumerate}
+\item For every sequence $(g_j)$ in $\Is(X)$ such that $g_j(W)$ converges in the local Hausdorff topology to a nonempty closed convex subset $W_\infty\subset X$, every asymptotic cone of $W_\infty$ also has compact topological dimension at most two.
+\item Every compact subset of $\tits W$ (in the Tits metric) has covering dimension at most one; in particular the geometric (equivalently compact topological \cite[Theorem~A]{Kle99}) dimension satisfies $\dim\tits W\le 1$, and the same holds for every local Hausdorff limit $W_\infty$ as in (1).
+\item For every $2$-flat $F\subset W$, the Reshetnyak double $\hat W=W^-\cup_F W^+$ has asymptotic rank $\operatorname{asrk}(\hat W)=2$ in the sense of \cite[Definition 4.2]{KL20}.
+\item There exists a uniform constant $\Lambda_W<\infty$ such that for every local Hausdorff limit $W_\infty=\lim_j g_j(W)\subset X$ as in (1) (including $W$ itself) and every pair of parallel $2$-flats $F_1,F_2\subset W_\infty$, we have $d(F_1,F_2)\le\Lambda_W$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $(W_\infty)_\omega$ be an asymptotic cone of $W_\infty$ and let $K\subset(W_\infty)_\omega$ be a compact subset. By \cite[Remark 4.3]{KL20}, $K$ is an asymptotic subset of $W_\infty$, meaning there exist finite subsets $Y_i\subset W_\infty$ and scales $r_i\to\infty$ such that $(Y_i,r_i^{-1}d)$ converges in the Gromov--Hausdorff topology to $K$. Because $d(\cdot,g_j(W))\to d(\cdot,W_\infty)$ locally uniformly on $X$, for each $i$ we may pick $j(i)$ and a finite subset $\widetilde Y_i\subset g_{j(i)}(W)$ of the same cardinality within distance $1$ of $Y_i$; then $g_{j(i)}^{-1}(\widetilde Y_i)\subset W$ rescaled by $r_i^{-1}$ also converges in the Gromov--Hausdorff topology to $K$. Thus $K$ is an asymptotic subset of $W$, so $K$ embeds isometrically into an asymptotic cone of $W$ \cite[Remark 4.3]{KL20}, whence $\dim K\le 2$.
+
+(2) Fix a basepoint $o\in W$, a non-principal ultrafilter $\omega$, and scales $r_i\to\infty$, and let $W_\omega=\lim_\omega(W,r_i^{-1}d,o)$. For each $\xi\in\tits W$ and $t\ge 0$, the map $(t,\xi)\mapsto[(o\xi)(t r_i)]$ defines an isometric embedding of the Euclidean Tits cone $C_T W$ into $W_\omega$, because by definition of the Tits angle,
+\[
+\lim_{i\to\infty}\bigl(r_i^{-1}d((o\xi)(t_1r_i),(o\eta)(t_2r_i))\bigr)^2=t_1^2+t_2^2-2t_1t_2\cos\ang(\xi,\eta).
+\]
+Let $K\subset\tits W$ be any nonempty compact subset in the Tits metric. Because the identity $(K,\dT)\to(K,\ang)$ is a continuous bijection from a compact space to a Hausdorff space, it is a homeomorphism; hence the closed collar $A=\{(t,\xi)\in C_T W:1\le t\le 2,\,\xi\in K\}$ is homeomorphic to $[1,2]\times K$ and embeds compactly into $W_\omega$. By Hurewicz's product theorem for covering dimension of nonempty compact metric spaces, $1+\dim K=\dim([1,2]\times K)=\dim A\le 2$, so $\dim K\le 1$. Applying this to $W_\infty$ via (1) proves the second assertion.
+
+(3) Let $\hat W_\omega=\lim_\omega(\hat W,r_i^{-1}d,\star_i)$ be any asymptotic cone of $\hat W$ with moving basepoints $\star_i\in\hat W$. If $\lim_\omega r_i^{-1}d(\star_i,F)=\infty$, then every point of $\hat W_\omega$ is represented by a sequence staying in the same copy $W^\pm$ as $\star_i$, so $\hat W_\omega$ is isometric to an asymptotic cone of $W$. If $\lim_\omega r_i^{-1}d(\star_i,F)<\infty$, replacing $\star_i$ by $\pi_F(\star_i)\in F$ shifts basepoints by bounded rescaled distance and exhibits $\hat W_\omega=W_\omega^-\cup W_\omega^+$ as the union of two closed copies of an asymptotic cone of $W$. By the finite closed sum theorem for covering dimension, every compact subset of $\hat W_\omega$ has covering dimension at most two, so no $3$-dimensional normed unit ball embeds isometrically into $\hat W_\omega$. By \cite[Remark 4.3]{KL20}, $\operatorname{asrk}(\hat W)\le 2$, and $F\subset\hat W$ gives equality.
+
+(4) Suppose no such $\Lambda_W$ exists. Then for each $m\ge 1$ there exist a local Hausdorff limit $W_\infty^{(m)}$ and parallel $2$-flats $F_1^{(m)},F_2^{(m)}\subset W_\infty^{(m)}$ at distance $d_m\ge m$. Applying the parallel-set splitting \cite[Theorem II.2.14]{BH99} along two orthogonal lines of $F_1^{(m)}$ (and the Flat Strip Theorem \cite[Theorem II.2.13]{BH99}), the convex hull of $F_1^{(m)}\cup F_2^{(m)}$ in $W_\infty^{(m)}$ is isometric to $\RR^2\times[0,d_m]$, hence contains an isometric copy of the Euclidean cube $[0,m]^3$. Approximating a $1$-net in $[0,m]^3\subset W_\infty^{(m)}$ within distance $1$ by subsets of translates $g_{j(m)}(W)$ and pulling back by $g_{j(m)}^{-1}$ gives subsets of $W$ that, rescaled by $m^{-1}$, converge in the Gromov--Hausdorff topology to the unit $3$-cube $[0,1]^3$. Thus $[0,1]^3$ embeds isometrically into an asymptotic cone of $W$, contradicting that every asymptotic cone of $W$ has compact topological dimension at most two.
+\end{proof}
+
+\subsection{Non-cocompact replacements and proof of \texorpdfstring{\cref{thm:intro_carrier}}{Theorem 1.4}}\label{sub:carrier_proof}
+
+When $H\le\Gamma$ preserves a closed convex carrier $W\subset X$, the ambient geometric action $\Gamma\curvearrowright X$ already provides exponential orbit growth (giving positive drift), semisimplicity, and uniformly bounded orders of finite subgroups. The remaining uses of cocompactness in \cite[Theorem 1.1]{STA26} are the dimension, asymptotic-rank, and uniform parallel-flat separation bounds (\cref{lem:carrier_dim_and_limits}), the recentering step in the periodic half-plane finiteness theorem \cite[Proposition 2.8]{STA26}, and the stabilization lemma \cite[Lemma 2.3]{STA26} when $H$ fixes a boundary point. We establish the last two inside $W\subset X$ using the ambient geometric action $\Gamma\curvearrowright X$.
+
+\begin{lemma}\label{lem:carrier_period}
+Let $\Gamma$ act geometrically on $X$, and let $W\subset X$ satisfy \cref{lem:carrier_dim_and_limits}. Let $F\subset W$ be a flat half-plane with boundary geodesic line $c\subset F$, preserved by a hyperbolic isometry $a\in\Is(W)$ translating $c$ by $\tau>0$. Then the ideal semicircle $\bd F\subset\tits W$ has only finitely many branch points in $\tits W$, and every interior point of $\bd F$ that is not a branch point has an open neighborhood in $\tits W$ contained in $\bd F$.
+\end{lemma}
+
+\begin{proof}
+We follow \cite[Proposition 2.8]{STA26} verbatim with $A=\Lambda_W+2$, where $\Lambda_W$ is the uniform constant from \cref{lem:carrier_dim_and_limits}(4). Given $k$ distinct branch directions $\theta_1,\dots,\theta_k\in(0,\pi)$ on $\bd F$, the exit-height construction inside $W$ (which uses only convexity of $d(\cdot,F)$ and powers of $a\in\Is(W)$) produces, for arbitrarily large heights $h$, points $z_{1,h},\dots,z_{k,h}\in W$ at distance $A$ from $F$ whose projections to $F$ lie in $[0,\tau]\times\{h\}\subset\RR\times[0,\infty)\cong F$, lying on rays $\rho_{i,h}\subset W$ entering $N_A(F)$ and departing toward ideal points at angular distance $r_i(h)\to 0$ from $\theta_i$ (as in \cite[Proposition 2.8]{STA26}). Fix a compact fundamental domain $K_0\subset X$ for $\Gamma\curvearrowright X$, and for each $h$ choose $g_h\in\Gamma$ mapping $(0,h)\in F$ into $K_0$. Passing to a subsequence as $h\to\infty$, $g_h(W)$ converges in the local Hausdorff topology to a closed convex subset $W_\infty\subset X$, $g_h(F)$ converges to a $2$-flat $F'\subset W_\infty$, and the translated rays converge to complete geodesic lines $\ell_1,\dots,\ell_k\subset W_\infty$ at constant distance $A=\Lambda_W+2$ from $F'$, passing through points $x_i'=\lim_h g_h(z_{i,h})\in W_\infty\cap\overline{B_X(K_0,\tau+A)}$ and having pairwise nonparallel directions $\theta_1,\dots,\theta_k\in(0,\pi)$.
+
+By \cref{lem:carrier_dim_and_limits}(4), any two parallel $2$-flats in $W_\infty$ have distance at most $\Lambda_W$. Applying the exact proof of \cite[Lemma 2.7]{STA26} inside $W_\infty$ to $F'$ and the nonparallel lines $\ell_i,\ell_j$ ($i\ne j$) yields $d(x_i',x_j')\ge d(x_i',P_{W_\infty}(\ell_j))\ge(\Lambda_W+2)-\Lambda_W=2$ for all $i\ne j$. Properness of $X$ gives an upper bound on $k$ depending only on $K_0$, $\tau$, and $\Lambda_W$. The final regularity assertion follows identically to \cite[Proposition 2.8]{STA26}.
+\end{proof}
+
+\begin{lemma}\label{lem:carrier_fixed}
+Let $\Gamma$ act geometrically on $X$, let $W\subset X$ satisfy the hypotheses of \cref{lem:carrier_dim_and_limits}, and let $H\le\Gamma$ be a finitely generated nonamenable subgroup preserving $W$. If $H$ fixes a point $\xi\in\bd W$, then $H$ contains $\Ftwo$.
+\end{lemma}
+
+\begin{proof}
+Let $\mu$ be the uniform measure on a finite symmetric generating set of $H$; since $H$ is nonamenable and acts properly discontinuously on $X$ (whose $\Gamma$-orbits grow at most exponentially), $(H,\mu)$ has positive drift $\ell>0$ on $X$, hence on the $H$-invariant convex subset $W$. Fix a geodesic ray $r_0:[0,\infty)\to W$ pointing to $\xi\in\bd W\subset\bd X$, and apply parallel-set stabilization \cite[Lemma 3.9]{STA26} to $H\le\Gamma$ acting on the ambient space $X$ and the ray $r_0$. This produces $\gamma\in\Gamma$, a sequence $(g_n)$ in $\Gamma$, and $t_n\to\infty$ such that $g_n h g_n^{-1}=\gamma h\gamma^{-1}$ for all $h\in H$, and $s\mapsto g_n r_0(t_n+s)$ converges locally uniformly to a geodesic line $\sigma:\RR\to X$ with endpoints $\eta,\eta'\in\bd X$ fixed by $H'=\gamma H\gamma^{-1}$.
+
+Because $g_n r_0(t_n)\in g_n(W)$ stays in a fixed compact ball of $X$, passing to a subsequence we may assume that $g_n(W)$ converges in the local Hausdorff topology to a closed convex subset $W_\infty\subset X$ containing $\sigma(\RR)$. For every $h\in H$ and every $n$, $(\gamma h\gamma^{-1})(g_n W)=g_n(h W)=g_n(W)$, so $H'$ preserves $W_\infty$. Set $P_{W_\infty}(\eta,\eta')=P_X(\eta,\eta')\cap W_\infty$. For any $x\in P_{W_\infty}(\eta,\eta')$, the geodesic line through $x$ parallel to $\sigma$ stays at bounded distance from $\sigma(\RR)\subset W_\infty$ and therefore lies in $W_\infty$ by convexity of $d(\cdot,W_\infty)$; hence $P_{W_\infty}(\eta,\eta')$ splits isometrically as $\RR\times W_2$, where $W_2$ is a proper $\mathrm{CAT}(0)$ space. Because $H'$ preserves $W_\infty$ and fixes $\eta,\eta'$, it preserves $P_{W_\infty}(\eta,\eta')$ and acts on $\RR\times W_2$ via the product action $h'(t,y)=(t+\beta(h'),\bar h'y)$, where $\beta:H'\to\RR$ is the signed Busemann homomorphism toward $\eta$ and $h'\mapsto\bar h'$ is the induced isometric action on the transverse factor $W_2$. Write $o'=\sigma(0)=(0,y_0)$. Then $d_X(o',h'o')^2=\beta(h')^2+d_{W_2}(y_0,\bar h'y_0)^2$ for every $h'\in H'$. Since $\mu'=\gamma\mu\gamma^{-1}$ is symmetric with finite support, for the random walk $(Z_n)$ driven by $(H',\mu')$ the additive walk $\beta(Z_n)$ has mean zero and finite first moment, so $|\beta(Z_n)|/n\to 0$ almost surely (and in $L^1$) by the strong law of large numbers (as in \cite[Lemma 3.9(4)]{STA26}); as $d_X(o',Z_n o')/n\to\ell>0$ almost surely and $d_X(o',Z_n o')-|\beta(Z_n)|\le d_{W_2}(y_0,\bar Z_n y_0)\le d_X(o',Z_n o')$, the induced action of $(H',\mu')$ on $W_2$ has positive linear drift $\ell>0$.
+
+By \cref{lem:carrier_dim_and_limits}(2), $\dim\tits W_\infty\le 1$. Because $\tits(\RR\times W_2)=\{\eta,\eta'\}*\tits W_2$ embeds isometrically in $\tits W_\infty$, we must have $\dim\tits W_2\le 0$ (any nondegenerate geodesic segment in $\tits W_2$ would yield a $2$-dimensional spherical suspension inside $\tits W_\infty$). Hence every two distinct points of $\tits W_2$ have Tits angle $\pi$. Applying \cite[Lemma 3.4 and Proposition 3.5]{STA26} to the induced action of $(H',\mu')$ on $W_2$ gives $\theta_M=\pi$ and $R\subset\{0,\pi\}\ne[0,\pi]$, so $\Ftwo\le H'\cong H$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:intro_carrier}]
+Suppose for contradiction that $H\le\Gamma$ preserves $W$, is not virtually abelian, and contains no $\Ftwo$. By \cite[Corollary 1.4]{Cap09} (see also \cite[Corollary B]{AB98}), $H$ is nonamenable; replacing $H$ by a finitely generated nonamenable subgroup, we may assume $H$ is finitely generated and nonamenable. Let $\mu$ be the uniform measure on a finite symmetric generating set of $H$. Since $H$ acts properly discontinuously on $X$ (whose $\Gamma$-orbits grow at most exponentially), $(H,\mu)$ has positive drift $\ell>0$ on $X$ and hence on the closed convex invariant subset $W\subset X$, with hitting support $S=\operatorname{supp}\nu\subset\bd W$.
+
+By \cref{lem:carrier_dim_and_limits}(2), $\dim\tits W\le 1$. If $\dim\tits W=0$, then every two distinct points of $\tits W$ have Tits angle $\pi$, and \cite[Lemma 3.4 and Proposition 3.5]{STA26} immediately yield $\Ftwo\le H$. Assume therefore that $\dim\tits W=1$. We now verify that the proof of \cite[Theorem 2.1]{STA26} executes step by step inside $W$ without requiring cocompactness of $\Is(W)$:
+\begin{itemize}
+\item \emph{Preliminaries, arcs, and minimality.} The results of \cite[Sections 2.1 and 2.3]{STA26} use only properness of $W$, $\dim\tits W\le 1$ (\cref{lem:carrier_dim_and_limits}(2)), \cref{lem:carrier_fixed} in place of \cite[Lemma 2.3]{STA26}, and \cref{lem:carrier_period} in place of \cite[Proposition 2.8]{STA26}. In particular, $S$ is minimal with $\theta_S=\pi$, contains length-$\pi$ geodesics between all antipodal pairs, and meets the boundary of any periodic flat half-plane in $W$ in a finite set.
+\item \emph{Hyperbolic elements and a flat sphere in $S$ (\cite[Lemmas 2.14--2.16 and Proposition 2.17]{STA26}):} Because $H\le\Gamma$, every element of $H$ is semisimple on $X$ (hence on the closed convex invariant subset $W$), and finite subgroups of $H$ have uniformly bounded order \cite[Corollary II.2.8]{BH99}. Therefore \cite[Lemma 2.14]{STA26} produces a hyperbolic element $g\in H$ with axis $c\subset W$. Then \cite[Lemmas 2.15--2.16 and Proposition 2.17]{STA26} (using only properness of $W$, semisimplicity of $g$, and \cref{lem:carrier_period}) produce $a>0$ and a flat plane $F\subset P_W(c)\subset W$ with $c\subset N_a(F)$ and $\sigma=\bd F\subset S$.
+\item \emph{Accumulating local geodesics, doubling, and contradiction (\cite[Lemmas 2.18, 2.20 and Proposition 2.19]{STA26}):} Choose antipodal pairs $\xi_k^\pm\in\sigma\setminus\{g^+,g^-\}$ with $\dT(\xi_k^+,g^+)\to 0$. For each $k$, \cite[Lemma 2.18]{STA26} yields embedded local geodesics $\alpha_{k,l}^+\subset\tits W$ off $\sigma$ of lengths tending to $\pi$. In the proof of \cite[Proposition 2.19]{STA26} inside $W$, the Reshetnyak double $\hat W=W^-\cup_F W^+$ is proper $\mathrm{CAT}(0)$ with $\operatorname{asrk}(\hat W)=2$ by \cref{lem:carrier_dim_and_limits}(3); Steps 1--3 use the proper-space current theory of \cite[Sections 2.6--2.7, Lemma 3.4, Proposition 4.5, and Theorems 9.4--9.5]{KL20} on the single fixed space $\hat W$; and Step 3 translates solely by powers $\gamma_l=g^{m_l}$ of the single hyperbolic element $g\in H$ (which preserves $W$, $c$, and $P_W(c)$). This produces flat planes $\tilde F_k\subset P_W(c)$ with $c\subset N_a(\tilde F_k)$ and flat half-planes $\tilde H_k\subset W$ branching off $\tilde F_k$ along lines $\tilde h_k$ with $\dT(\bd\tilde h_k,\{g^+,g^-\})\to 0$. Finally, \cite[Lemma 2.20]{STA26} translates solely by powers $g^{n_k}$ of $g$ and uses only the uniform separation bound $\Lambda_W<\infty$ (\cref{lem:carrier_dim_and_limits}(4)) inside $W$, yielding the desired contradiction.
+\end{itemize}
+Hence every subgroup of $\Gamma$ preserving $W$ is virtually abelian or contains $\Ftwo$.
+\end{proof}
+
+\begin{corollary}\label{cor:carrier_splitting}
+Let $\Gamma$ act geometrically on a proper $\mathrm{CAT}(0)$ space $X$ of flat rank $n\ge 2$. If a subgroup $H\le\Gamma$ preserves an isometrically embedded product splitting $\RR^{n-2}\times W\subset X$ with $W$ nonempty, closed, and convex, and acts on the $\RR^{n-2}$-factor with amenable image (in particular, trivially), then $H$ is virtually abelian or contains $\Ftwo$.
+\end{corollary}
+
+\begin{proof}
+If $H$ is amenable, then $H$ is virtually abelian by \cite[Corollary 1.4]{Cap09}. Suppose therefore that $H$ is nonamenable and contains no $\Ftwo$. The kernel $K=\ker(H\to\Is(\RR^{n-2}))$ is nonamenable and preserves the closed convex slice $\{0\}\times W\subset X$. For every asymptotic cone $W_\omega$ of $W$, $\RR^{n-2}\times W_\omega$ embeds isometrically into an asymptotic cone $X_\omega$ of $X$, which has compact topological dimension at most $n$ by \cite[Theorem C]{Kle99}. For any nonempty compact subset $K_0\subset W_\omega$, $[0,1]^{n-2}\times K_0\hookrightarrow X_\omega$ is compact, so Hurewicz's product theorem gives $(n-2)+\dim K_0\le n$, i.e., $\dim K_0\le 2$. Applying \cref{thm:intro_carrier} to $K$ preserving $\{0\}\times W$ yields $\Ftwo\le K\le H$.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{CLS26a}
+
+\bibitem[AB98]{AB98} S. Adams and W. Ballmann, \emph{Amenable isometry groups of Hadamard spaces}, Math. Ann. \textbf{312} (1998), 183--195.
+
+\bibitem[Bal85]{Bal85} W. Ballmann, \emph{Nonpositively curved manifolds of higher rank}, Ann. of Math. (2) \textbf{122} (1985), 597--609.
+
+\bibitem[BH99]{BH99} M. R. Bridson and A. Haefliger, \emph{Metric spaces of non-positive curvature}, Grundlehren der mathematischen Wissenschaften 319, Springer, Berlin, 1999.
+
+\bibitem[BS87]{BS87} K. Burns and R. Spatzier, \emph{Manifolds of nonpositive curvature and their buildings}, Inst. Hautes \'Etudes Sci. Publ. Math. \textbf{65} (1987), 35--59.
+
+\bibitem[Cap09]{Cap09} P.-E. Caprace, \emph{Amenable groups and Hadamard spaces with a totally disconnected isometry group}, Comment. Math. Helv. \textbf{84} (2009), 437--455, arXiv:0705.1980.
+
+\bibitem[CM09]{CM09} P.-E. Caprace and N. Monod, \emph{Isometry groups of non-positively curved spaces: structure theory}, J. Topol. \textbf{2} (2009), 661--700, arXiv:0809.0457.
+
+\bibitem[CM15]{CM15} P.-E. Caprace and N. Monod, \emph{An indiscrete Bieberbach theorem: from amenable CAT(0) groups to Tits buildings}, J. \'Ec. polytech. Math. \textbf{2} (2015), 333--383, arXiv:1502.04583.
+
+\bibitem[CLS26a]{CLS26a} N. Cavallucci, A. Lytchak and S. Stadler, \emph{Rank rigidity for Hadamard spaces}, preprint, arXiv:2612.31289v1, 2026.
+
+\bibitem[CLS26b]{CLS26b} N. Cavallucci, A. Lytchak and S. Stadler, \emph{Rank rigidity at infinity}, preprint, arXiv:2612.35211v1, 2026.
+
+\bibitem[HS98]{HS98} C. Hummel and V. Schroeder, \emph{Tits geometry associated with $4$-dimensional closed real-analytic manifolds of nonpositive curvature}, J. Differential Geom. \textbf{48} (1998), 531--555.
+
+\bibitem[Ize23]{Ize23} H. Izeki, \emph{Isometric group actions with vanishing rate of escape on $\mathrm{CAT}(0)$ spaces}, Geom. Funct. Anal. \textbf{33} (2023), 170--244, arXiv:2204.00206.
+
+\bibitem[KL20]{KL20} B. Kleiner and U. Lang, \emph{Higher rank hyperbolicity}, Invent. Math. \textbf{221} (2020), 597--664, arXiv:1810.12994.
+
+\bibitem[Kle99]{Kle99} B. Kleiner, \emph{The local structure of length spaces with curvature bounded above}, Math. Z. \textbf{231} (1999), 409--456.
+
+\bibitem[Sch89]{Sch89} V. Schroeder, \emph{Structure of flat subspaces in low-dimensional manifolds of nonpositive curvature}, Manuscripta Math. \textbf{64} (1989), 77--105.
+
+\bibitem[STA26]{STA26} D. Goel, \emph{Subgroups of CAT(0) groups and the Tits alternative}, preprint, 2026: \href{https://doi.org/10.5281/zenodo.25542041}{doi:10.5281/zenodo.25542041} (all versions \href{https://doi.org/10.5281/zenodo.25542040}{doi:10.5281/zenodo.25542040}) \textperiodcentered{} \href{https://mathpreprints.org/JMRKW.NVWBM}{mathpreprints.org/JMRKW.NVWBM} \textperiodcentered{} \href{https://github.com/david44hello/paper_subgroups-cat0-groups-tits-alternative/tree/v1}{GitHub v1}
+
+\bibitem[Tit72]{Tit72} J. Tits, \emph{Free subgroups in linear groups}, J. Algebra \textbf{20} (1972), 250--270.
+
+\bibitem[WTA26]{WTA26} D. Goel, \emph{The weak Tits alternative for CAT(0) groups}, preprint, 2026: \href{https://doi.org/10.5281/zenodo.25537970}{doi:10.5281/zenodo.25537970} (all versions \href{https://doi.org/10.5281/zenodo.25537969}{doi:10.5281/zenodo.25537969}) \textperiodcentered{} \href{https://mathpreprints.org/TNMLC.MDGSW}{mathpreprints.org/TNMLC.MDGSW} \textperiodcentered{} \href{https://github.com/david44hello/paper_weak-tits-alternative-cat0-groups/tree/v1}{GitHub v1}
+
+\bibitem[Xie04]{Xie04} X. Xie, \emph{Tits alternative for closed real analytic $4$-manifolds of nonpositive curvature}, Topology Appl. \textbf{136} (2004), 87--121, arXiv:math/0303131.
+
+\end{thebibliography}
+\end{document}
