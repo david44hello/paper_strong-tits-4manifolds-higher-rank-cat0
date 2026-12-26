@@ -1,0 +1,25 @@
+# StrongTitsCAT0 Lean 4 library lakefile.
+# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+name = "strong_tits_cat0"
+version = "0.1.0"
+defaultTargets = ["StrongTitsCAT0"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "StrongTitsCAT0"
+globs = ["StrongTitsCAT0", "StrongTitsCAT0.+"]
+
+[[lean_lib]]
+name = "RegistryChallenge"
+
+[[lean_lib]]
+name = "RegistrySolution"

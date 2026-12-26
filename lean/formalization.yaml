@@ -1,0 +1,240 @@
+version: v0.4
+project:
+  name: >-
+    The Strong Tits Alternative for Real-Analytic 4-Manifolds of Nonpositive Curvature and
+    Higher-Rank CAT(0) Groups
+  description: >-
+    Five results conditional on the named external inputs. Theorem 2.4 gives
+    a fixed point or a free subgroup for a countable isometric action on a
+    proper CAT(0) space with positive drift and hitting support in a
+    discrete-branching metric graph component. For geometric actions,
+    Theorem 1.2 treats products of Euclidean, flat-rank-at-most-two and
+    thick spherical building factors. Theorem 1.3 treats infinite centralizers
+    or finite boundary orbits in rank at most three, and abelian lattice
+    normalizers for rank d at least n minus two or under the transverse
+    product hypothesis. Theorem 1.4 treats invariant closed convex carriers
+    with moving-basepoint cone dimension at most two. Corollary 5.4 treats
+    invariant products with an amenable Euclidean image in dimension n minus two.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.GR, math.GT, math.DG, math.MG]
+  msc2020: [20F65, 20F67, 20E05, 51E24, 53C23, 60G50]
+sources:
+- title: "The strong Tits alternative for real-analytic 4-manifolds of nonpositive curvature and higher-rank CAT(0) groups"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25545946
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25545946
+  relationship: formalizes
+  note: >-
+    Version 1, December 22, 2026. Theorem 2.4, Theorems 1.2 through 1.4
+    and Corollary 5.4 are compared. Theorem 1.1 is treated in a geometric
+    universal-cover model in the library.
+- title: "A metric-current-free strong Tits alternative in arbitrary flat rank, smooth nonpositively curved 4-manifolds, and structural obstructions in flat rank three"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25564781
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25564781
+  relationship: uses
+  note: >-
+    Later companion [MCF26], version 2. The Lean proof uses the geometric
+    Lemmas 2.2 and 2.3 and the building Theorem 3.4. The support rigidity
+    and off-circle arc arguments are proved separately in the library.
+- title: "Subgroups of CAT(0) groups and the Tits alternative"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25542041
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25542041
+  relationship: uses
+  note: >-
+    [STA26], Theorem 1.1, Section 3.1, the proof of Lemma 2.2 and the
+    two-step orbit estimate from the proof of Lemma 2.14.
+- title: "Metric Spaces of Non-Positive Curvature"
+  authors: [Martin R. Bridson, André Haefliger]
+  id: 10.1007/978-3-662-12494-9
+  type: book
+  location: https://doi.org/10.1007/978-3-662-12494-9
+  relationship: uses
+  note: >-
+    Grundlehren der mathematischen Wissenschaften 319, Springer, 1999 ([BH99]). Source of
+    the Flat Torus Theorem (Theorem II.7.1) and finite-order/semisimplicity bounds
+    (Corollary II.2.8, Proposition II.6.10(2)).
+- title: "Amenable isometry groups of Hadamard spaces"
+  authors: [Scot Adams, Werner Ballmann]
+  id: 10.1007/s002080050218
+  type: article
+  location: https://doi.org/10.1007/s002080050218
+  relationship: uses
+  note: >-
+    Math. Ann. 312 (1998), 183-195 ([AB98]), combined with Caprace (2009, Corollary 1.4) in
+    AdamsBallmannCaprace.
+- title: "Amenable groups and Hadamard spaces with a totally disconnected isometry group"
+  authors: [Pierre-Emmanuel Caprace]
+  id: arXiv:0705.1980
+  type: article
+  location: https://arxiv.org/abs/0705.1980
+  relationship: uses
+  note: >-
+    [Cap09], published Corollary 1.4 (arXiv Corollary 1.3), with [AB98] for amenable subgroups.
+- title: "Symmetric random walks on groups"
+  authors: [Harry Kesten]
+  id: 10.1090/S0002-9947-1959-0109367-6
+  type: article
+  location: https://doi.org/10.1090/S0002-9947-1959-0109367-6
+  relationship: uses
+  note: >-
+    [Kes59], spectral-radius criterion for a symmetric generating law, used as a bound on individual endpoint probabilities.
+- title: "Free subgroups in linear groups"
+  authors: [Jacques Tits]
+  id: 10.1016/0021-8693(72)90058-0
+  type: article
+  location: https://doi.org/10.1016/0021-8693(72)90058-0
+  relationship: uses
+  note: >-
+    [Tit72], Theorem 1 for finitely generated linear groups. The input is its amenability consequence for Euclidean isometry images.
+- title: "Isometric group actions with vanishing rate of escape on CAT(0) spaces"
+  authors: [Hiroyasu Izeki]
+  id: arXiv:2204.00206
+  type: article
+  location: https://arxiv.org/abs/2204.00206
+  relationship: uses
+  note: >-
+    [Ize23], Theorem A, stabilization of a flat in the zero-drift case without a boundary fixed point.
+- title: "The local structure of length spaces with curvature bounded above"
+  authors: [Bruce Kleiner]
+  id: 10.1007/PL00004738
+  type: article
+  location: https://doi.org/10.1007/PL00004738
+  relationship: uses
+  note: >-
+    [Kle99], Theorems A and C on geometric dimension, with the short-triangle consequence in [STA26, Lemma 2.4].
+- title: "Higher rank hyperbolicity"
+  authors: [Bruce Kleiner, Urs Lang]
+  id: arXiv:1810.12994
+  type: article
+  location: https://arxiv.org/abs/1810.12994
+  relationship: uses
+  note: >-
+    [KL20], Remark 4.3, relating compact asymptotic subsets to compact subsets of asymptotic cones.
+- title: "Dimension Theory"
+  authors: [Witold Hurewicz, Henry Wallman]
+  id: https://www.jstor.org/stable/j.ctt183pk8v
+  type: book
+  location: https://www.jstor.org/stable/j.ctt183pk8v
+  relationship: uses
+  note: >-
+    Classical covering dimension of cubes and dimension change under products with an interval, as in Section 5.
+- title: "Isometry groups of non-positively curved spaces: structure theory"
+  authors: [Pierre-Emmanuel Caprace, Nicolas Monod]
+  id: arXiv:0809.0457
+  type: article
+  location: https://arxiv.org/abs/0809.0457
+  relationship: uses
+  note: >-
+    [CM09], Proposition 1.5 and Theorem 1.9, the origin of the equivariant splitting data supplied to the product theorem.
+- title: "Tits alternative for closed real analytic 4-manifolds of nonpositive curvature"
+  authors: [Xiangdong Xie]
+  id: arXiv:math/0303131
+  type: article
+  location: https://arxiv.org/abs/math/0303131
+  relationship: uses
+  note: >-
+    [Xie04], Theorems 2.5 to 2.7 and Section 5.2, especially Proposition 5.5 and the metric graph description on page 19 of the arXiv version. Used for the library theorem on the universal cover.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+summary:
+  title: >-
+    The Strong Tits Alternative for Real-Analytic 4-Manifolds of Nonpositive Curvature and
+    Higher-Rank CAT(0) Groups
+  abstract: >-
+    Five statements of the strong Tits alternative paper are compared.
+    The proofs treat discrete branching at infinity, products with possibly
+    nondiscrete factor projections, centralizers and free abelian normalizers,
+    and invariant convex carriers. They use explicit mathematical inputs,
+    including the walk, building and half-plane results in the companion
+    papers. The rank-two argument uses the later Busemann extraction route.
+    See README.md for the full list of assumptions.
+status:
+  completeness: complete
+  scope: >-
+    Compares Theorems 2.4, 1.2, 1.3 (both parts), 1.4 and Corollary 5.4
+    under the explicit external assumptions. The library includes the
+    geometric reduction of Theorem 1.1, Proposition 4.4 and the rank-bound
+    specialization of Theorem 1.3.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    The compared theorems take named external results as parameters. For
+    Theorem 2.4, support is specified by finite-time cone neighborhoods for
+    a countable law. WalkBoundaryTheorems supplies the probability
+    measure, support identification and almost-everywhere inputs.
+    Compactness and the simultaneous angle witnesses are derived. Existence of the hitting measure and identification
+    with its support are external. The auxiliary set M has the stated angle
+    properties without a minimality requirement. Separation is for the marked
+    vertices. The open-arc condition does not force degree-one endpoints to
+    be marked. The boundary embedding is supplied. Lean constructs the component action.
+    ProductSplittingData gives the required equivariant embedding, projections
+    and dimension bounds directly. Theorem 1.3 includes the product branch
+    for the quotient given the same external hypotheses. Theorem 1.4 uses
+    the moving-basepoint cone condition and Corollary 5.4 identifies W with
+    the zero slice. The Lean proof uses the later companion's geometric
+    half-plane and building results instead of reproducing the metric-current
+    construction. Theorem 1.1 uses classical classification results for the
+    universal cover, without constructing the cover from a smooth manifold.
+    It and Proposition 4.4 stay outside the comparison.
+review:
+  status: machine-checked
+  reviewers: []
+  notes: >-
+    The Lean 4.35.0 kernel and nanoda checked the compared solution.
+    Comparator checked agreement with the five standalone specifications.
+    PrintAxioms.lean reports the logical axioms for all exports.
+alignment:
+  namespace: StrongTitsCAT0
+  statements:
+  - source: "Theorem 2.4, metric graph alternative for the support of a countable walk under the stated external boundary results"
+    lean: StrongTitsCAT0.theorem_2_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorems 1.2 and 3.1, product action with the indicated splitting and external inputs"
+    lean: StrongTitsCAT0.theorem_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorems 1.3 and 4.3, centralizers, boundary orbits and normalizers including the product branch"
+    lean: StrongTitsCAT0.theorem_1_3_general_splitting
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.4, invariant convex carriers with cone dimension at most two"
+    lean: StrongTitsCAT0.theorem_1_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5.4, invariant product with amenable Euclidean image"
+    lean: StrongTitsCAT0.corollary_5_4
+    module: RegistryChallenge
+    status: proved
