@@ -4,7 +4,10 @@
   "definition_names": [],
   "theorem_names": [
     "StrongTitsCAT0.theorem_2_4",
-    "StrongTitsCAT0.theorem_1_3"
+    "StrongTitsCAT0.theorem_1_2",
+    "StrongTitsCAT0.theorem_1_3_general_splitting",
+    "StrongTitsCAT0.theorem_1_4",
+    "StrongTitsCAT0.corollary_5_4"
   ],
   "permitted_axioms": [
     "propext",

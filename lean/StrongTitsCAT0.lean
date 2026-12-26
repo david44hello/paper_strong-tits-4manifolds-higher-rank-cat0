@@ -9,15 +9,17 @@ public import StrongTitsCAT0.Proofs.ProductsIzeki
 public import StrongTitsCAT0.Proofs.Centralizers
 public import StrongTitsCAT0.Proofs.TreeClosure
 public import StrongTitsCAT0.Proofs.FourManifolds
+public import StrongTitsCAT0.Proofs.ManifoldReduction
 public import StrongTitsCAT0.Proofs.Carriers
 
 /-!
 # StrongTitsCAT0: Main Theorem Exports (v1)
 
-Re-exports the two own-step-free compared theorems (`theorem_2_4`, `theorem_1_3`) matching
-`RegistryChallenge.lean` verbatim, together with the library-only theorems
-(`theorem_1_3_general_splitting`, `proposition_4_4`, `theorem_1_2`, `theorem_1_1`,
-`theorem_1_4`, `corollary_5_4`).
+The comparison uses Theorem 2.4, Theorem 1.2, both parts of Theorem 1.3
+(including the product branch), Theorem 1.4 and Corollary 5.4.
+The geometric reduction for Theorem 1.1, the rank-bound specialization
+of Theorem 1.3 and Proposition 4.4 are also proved in this library.
+See README.md for the mathematical inputs of each result.
 -/
 
 @[expose] public section
@@ -25,14 +27,22 @@ Re-exports the two own-step-free compared theorems (`theorem_2_4`, `theorem_1_3`
 namespace StrongTitsCAT0
 
 theorem theorem_2_4 {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [Countable H] [MulAction H Y] [MulAction H C] (o : Y)
+    [Group H] [Countable H] [MulAction H Y] (o : Y)
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
-    (μ : FinSuppProb H) (hμ_sym : μ.IsSymmetric) (hμ_gen : μ.IsGenerating)
-    (hμ_drift : HasPositiveDrift H Y μ o)
-    (hG : CompleteCAT1MetricGraph C)
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ) :
-    (∃ ξ : C, ∀ h : H, h • ξ = ξ) ∨ ContainsFreeSubgroup2 H :=
-  theorem_2_4_proof o hY hiso μ hμ_sym hμ_gen hμ_drift hG hB
+    (μ : WalkLaw H) (hμ : μ.Admissible o) (hG : CompleteCAT1MetricGraph C)
+    (E : TitsBoundaryComponent o C) (hS : μ.hittingSupport o ⊆ Set.range E.embed)
+    (hwalk : WalkBoundaryTheorems H Y) :
+    (∃ ξ : C, ∀ h : H, BoundaryFixes h (E.embed ξ)) ∨ ContainsFreeSubgroup2 H := by
+  by_cases hf : ContainsFreeSubgroup2 H
+  · exact Or.inr hf
+  obtain ⟨raw⟩ := hwalk o μ hY hiso hμ hf
+  obtain ⟨act, B, he, _⟩ :=
+    ManifoldReduction.component_action raw.toBoundaryLaws hY hiso E hS
+  rcases theorem_2_4_proof o hY hiso hG B with ⟨ξ, hξ⟩ | h
+  · refine Or.inl ⟨ξ, fun g => ?_⟩
+    have move := B.embed_equivar g ξ
+    rwa [hξ, he] at move
+  · exact Or.inr h
 
 universe u
 
@@ -98,9 +108,9 @@ theorem proposition_4_4 {Γ X V : Type*} [Group Γ] [MetricSpace X] [ProperSpace
 
 theorem theorem_1_1 {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace X] [Nonempty X]
     [MulAction Γ X] (hact : IsGeometricAction Γ X)
-    (hM : RealAnalytic4ManifoldData Γ X hact) :
+    (hM : ManifoldReduction.ManifoldInputs Γ X hact) :
     SatisfiesSTA Γ :=
-  theorem_1_1_proof hact hM
+  theorem_1_1_reduction hact hM
 
 theorem theorem_1_4 {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace X] [Nonempty X]
     [MulAction Γ X] (hact : IsGeometricAction Γ X)

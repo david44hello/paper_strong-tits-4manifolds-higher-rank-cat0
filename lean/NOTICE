@@ -5,3 +5,5 @@ Copyright (C) Dave Goel 2026--now.
 This product includes software developed under the Apache License, Version 2.0.
 Core CAT(0), amenability, visual boundary, and thick spherical building definitions
 are adapted from the companion WeakTitsCAT0 formalization (Apache-2.0, Dave Goel 2026).
+The nearest-point and convexity arguments for periodic half-planes include
+adaptations of the companion SubgroupsCAT0Tits development (Dave Goel 2026).

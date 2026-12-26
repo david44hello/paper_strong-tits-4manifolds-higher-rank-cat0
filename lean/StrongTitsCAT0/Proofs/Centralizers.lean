@@ -66,8 +66,8 @@ import Mathlib.Topology.UniformSpace.Cauchy
 # Section 4: Centralizers and Normalizers of Free Abelian Subgroups
 
 Proves all results of Section 4.1 of the preprint:
-- `parallel_set_stabilization`: direct Lean proof of `[STA26, Lem. 3.9]` parts (1)–(3) for a
-  finitely generated subgroup `H ≤ Γ` fixing a boundary point `ξ ∈ ∂X`;
+- `parallel_set_stabilization` proves conjugacy stabilization and local uniform convergence
+  of recentered rays to a line for a finitely generated subgroup fixing a boundary point.
 - `lemma_4_1_fixed` & `lemma_4_1_inf_centralizer` (`lem:cocompact_D`): produces a hyperbolic
   centralizer element using `dist_geodesic_convex` and `pow_ne_one_of_near_geodesic`;
 - `proposition_4_2_flat_rank`, `proposition_4_2_quotient_geometric`, and
@@ -78,6 +78,22 @@ Proves all results of Section 4.1 of the preprint:
 @[expose] public section
 
 namespace StrongTitsCAT0
+
+/-- The translation vector has length equal to the minimum displacement.
+Evaluate the displacement at one point of the supplied minset. -/
+theorem FlatTorusSplitting.vec_norm_eq_tau {Γ X : Type*} [Group Γ] [MetricSpace X]
+    [ProperSpace X] [Nonempty X] [MulAction Γ X] {A : Subgroup Γ} {d : ℕ}
+    (F : FlatTorusSplitting (X := X) A d) (a : A) :
+    ‖F.vec a‖ = translationLength (fun x : X => a.val • x) := by
+  let _ := F.instMetricY
+  obtain ⟨y⟩ := F.instNonemptyY
+  have hm : F.embed 0 y ∈ MinSet A := by
+    rw [← F.embed_range]
+    exact ⟨(0, y), rfl⟩
+  rw [← hm a, F.A_action, zero_add]
+  have hd := F.embed_dist_sq 0 (F.vec a) y y
+  rw [dist_self, dist_zero_left] at hd
+  nlinarith [norm_nonneg (F.vec a), dist_nonneg (x := F.embed 0 y) (y := F.embed (F.vec a) y)]
 
 private lemma abs_max_zero_sub_le (a b : ℝ) : |max 0 a - max 0 b| ≤ |a - b| := by
   rw [abs_le]

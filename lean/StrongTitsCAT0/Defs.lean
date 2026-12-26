@@ -10,6 +10,8 @@ public import Mathlib.Data.List.OfFn
 public import Mathlib.GroupTheory.FreeGroup.Reduce
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Order.Filter.Ultrafilter.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Measure.Support
 public import Mathlib.Topology.CompactOpen
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
@@ -232,15 +234,13 @@ def IsSimplicialTreeAction (Γ V : Type*) [Group Γ] (T : SimpleGraph V) [MulAct
 and open vertex-free geodesic subarcs:
 - `C` is complete and a length space (every pair of points is joined by continuous
   `ε`-almost-shortest paths), with unique unit-speed geodesics between points at distance `< π`,
-- no geodesic triangle of perimeter `< 2π` encloses a nondegenerate simple cycle
-  ([BH99, Prop. II.1.4]),
 - distinct points of the supplied marked vertex set `vertices : Set C` are separated by at
   least `alphaMin > 0` (`vertices_sep`),
 - open-arc condition (`open_edge`): every geodesic subarc `p((0, len))` of length
   `0 < len < π/2` disjoint from `vertices` is open in `C`.
 Note: `vertices_sep` constrains only the supplied marked set `vertices`, and `open_edge`
 does not by itself force degree-one endpoints (which never lie in the interior of a geodesic
-arc) to belong to `vertices`. The boundary-entry distance formula
+arc) to belong to `vertices`. For ζ outside the closed arc and t in its interior the distance formula
 `dist ζ (p t) = min (dist ζ (p 0) + t) (dist ζ (p len) + len - t)` is proved from
 `is_length_space` and `open_edge` in `StrongTitsCAT0.Proofs.MetricGraph`. -/
 structure CompleteCAT1MetricGraph (C : Type*) [MetricSpace C] where
@@ -252,19 +252,6 @@ structure CompleteCAT1MetricGraph (C : Type*) [MetricSpace C] where
     (∃ γ : ℝ → C, IsUnitGeodesic x y γ) ∧
     ∀ γ₁ γ₂ : ℝ → C, IsUnitGeodesic x y γ₁ → IsUnitGeodesic x y γ₂ →
       ∀ t ∈ Set.Icc (0 : ℝ) (dist x y), γ₁ t = γ₂ t
-  no_short_cycle : ∀ (a b c : C) (γ_ab γ_bc γ_ca : ℝ → C),
-    IsUnitGeodesic a b γ_ab → IsUnitGeodesic b c γ_bc → IsUnitGeodesic c a γ_ca →
-    dist a b + dist b c + dist c a < 2 * Real.pi →
-    ∀ s₁ ∈ Set.Icc (0 : ℝ) (dist a b), ∀ s₂ ∈ Set.Icc (0 : ℝ) (dist b c),
-    ∀ s₃ ∈ Set.Icc (0 : ℝ) (dist c a),
-      s₁ ≤ dist c a → s₂ ≤ dist a b → s₃ ≤ dist b c →
-      γ_ab s₁ = γ_ca (dist c a - s₁) →
-      γ_bc s₂ = γ_ab (dist a b - s₂) →
-      γ_ca s₃ = γ_bc (dist b c - s₃) →
-      (∀ t ∈ Set.Ioc s₁ (dist a b), γ_ab t ∉ γ_ca '' Set.Icc (0 : ℝ) (dist c a)) →
-      (∀ t ∈ Set.Ioc s₂ (dist b c), γ_bc t ∉ γ_ab '' Set.Icc (0 : ℝ) (dist a b)) →
-      (∀ t ∈ Set.Ioc s₃ (dist c a), γ_ca t ∉ γ_bc '' Set.Icc (0 : ℝ) (dist b c)) →
-      γ_ab s₁ = γ_bc s₂
   alphaMin : ℝ
   alphaMin_pos : 0 < alphaMin
   vertices : Set C
@@ -275,37 +262,39 @@ structure CompleteCAT1MetricGraph (C : Type*) [MetricSpace C] where
     (∀ t ∈ Set.Ioo (0 : ℝ) len, p t ∉ vertices) →
     IsOpen (p '' Set.Ioo (0 : ℝ) len)
 
-/-- Supplied boundary-data package for `theorem_2_4` on `(Y, o, H, μ)` (motivated by the
-companion-paper `[STA26]` Zenodo `25542041` random-walk hitting-measure properties in
-Section 3.1, Lemma 3.4, Proposition 3.5, and Lemma 2.2):
-- a connected Tits component `C ↪ ∂Y`,
-- nonempty cone-compact `H`-invariant subsets `M ⊆ S ⊆ ∂Y` with `S` meeting `C` (note: `M`
-  is only assumed to be a nonempty cone-compact `H`-invariant subset of `S` satisfying the
-  listed angle properties; dynamical minimality of `M` is not assumed in the record),
-- generic antipodality (`dense_antipodal_in_S`), constancy angle `θ_M ∈ [π/2, π]` on `M`
-  (`exists_common_thetaM`, `dense_thetaM_in_S`), and cone-dense realized angles on `S × S`
-  (`dense_realized_angles`).
-Note: the `_μ` parameter is unused and no field identifies `S` as the support of a hitting
-measure of `μ`; applying `theorem_2_4` to an actual random walk's hitting measure requires
-showing externally that its support satisfies these boundary-data conditions.
-Single-component containment `S ⊆ C`, `diam_T(S) = π` (Lemma 2.1), Lemma 2.2, all 5 steps of
-Proposition 2.3 (including Busemann sublevel midpoint extraction in arbitrary flat rank), the
-metric-graph boundary-entry formula, and Theorem 2.4 are proved directly in Lean in
-`StrongTitsCAT0.Proofs.MetricGraph`. -/
-structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace Y]
-    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C]
-    (o : Y) (_μ : FinSuppProb H) where
+/-- A concrete presentation of a Tits component. The short-angle closure
+expresses maximality. Connectedness is for the Tits metric on C. -/
+structure TitsBoundaryComponent {X : Type*} [MetricSpace X] (o : X) (C : Type*) [MetricSpace C] where
+  embed : C → GeodesicRay o
+  inj : Function.Injective embed
+  cont : Continuous embed
+  connected : ConnectedSpace C
+  closed : ∀ (x : C) (ξ : GeodesicRay o), titsAngle (embed x) ξ < Real.pi →
+    ξ ∈ Set.range embed
+  short : ∀ x y : C, titsAngle (embed x) (embed y) < Real.pi →
+    dist x y = titsAngle (embed x) (embed y)
+  angle_le : ∀ x y : C, titsAngle (embed x) (embed y) ≤ dist x y
+
+/-- A component embedding with compatible action, used during the proof. -/
+structure TitsComponentAction {Y C H : Type*} [MetricSpace Y] [MetricSpace C]
+    [Group H] [MulAction H Y] [MulAction H C] (o : Y) where
   embed : C → GeodesicRay o
   embed_inj : Function.Injective embed
   embed_cont : Continuous embed
   /-- Equivariance of the boundary inclusion `C ↪ ∂Y` up to asymptoticity of rays. -/
   embed_equivar : ∀ (h : H) (x : C), ∃ B : ℝ, ∀ t : NNReal, dist (embed (h • x) t) (h • embed x t) ≤ B
-  /-- `C` is a connected component of `∂_T Y`: any ray at Tits angle `< π` from `C` lies in `C`. -/
+  /-- Closure under adjoining directions at angular distance below π. -/
   component_closed : ∀ (x : C) (ξ : GeodesicRay o),
     titsAngle (embed x) ξ < Real.pi → ξ ∈ Set.range embed
   tits_eq_angle_of_lt_pi : ∀ x y : C, titsAngle (embed x) (embed y) < Real.pi →
     dist x y = titsAngle (embed x) (embed y)
   angle_le_tits : ∀ x y : C, titsAngle (embed x) (embed y) ≤ dist x y
+
+/-- Consequences of [STA26, §3.1, Lemmas 2.2 and 3.4, Proposition 3.5].
+The compact invariant set M records the listed angle properties only.
+No assertion about the graph geometry or fixed points occurs here. -/
+structure BoundaryLaws {Y H : Type*} [MetricSpace Y] [Group H] [MulAction H Y]
+    (o : Y) where
   S : Set (GeodesicRay o)
   M : Set (GeodesicRay o)
   S_nonempty : S.Nonempty
@@ -317,8 +306,6 @@ structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace 
     ∃ η ∈ S, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
   M_inv : ∀ (h : H) (ξ : GeodesicRay o), ξ ∈ M →
     ∃ η ∈ M, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
-  /-- The supplied boundary set `S` meets the Tits component `C` (Lemma 2.1(2) then proves `S ⊆ C`). -/
-  meets_C : ∃ p₀ ∈ S, p₀ ∈ Set.range embed
   thetaM : ℝ
   thetaM_ge : Real.pi / 2 ≤ thetaM
   thetaM_le : thetaM ≤ Real.pi
@@ -328,7 +315,7 @@ structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace 
       p.1 ∈ S ∧ p.2 ∈ S ∧ titsAngle p.1 p.2 = Real.pi}
   /-- `[STA26, Lem. 3.4(1)]`: for any three points `p₁, p₂, p₃ ∈ M`, intersecting three
   full-`ν`-measure sets produces `ζ ∈ S` at angle `θ_M` from all three; and for any `p ∈ M`,
-  `{ζ ∈ S | ∠_T(ζ, p) = θ_M}` is cone-dense in `S` (`[STA26, Lem. 3.4(2)]`). -/
+  `{ζ ∈ S | ∠_T(ζ, p) = θ_M}` is cone-dense in `S` (`[STA26, Lem. 3.4(1)]`). -/
   exists_common_thetaM : ∀ (p₁ p₂ p₃ : GeodesicRay o), p₁ ∈ M → p₂ ∈ M → p₃ ∈ M →
     ∃ ζ ∈ S, titsAngle ζ p₁ = thetaM ∧ titsAngle ζ p₂ = thetaM ∧ titsAngle ζ p₃ = thetaM
   dense_thetaM_in_S : ∀ p ∈ M,
@@ -345,6 +332,79 @@ structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace 
       S ×ˢ S ⊆ closure
         {p : GeodesicRay o × GeodesicRay o | p.1 ∈ S ∧ p.2 ∈ S ∧
           ∃ q ∈ S, titsAngle p.1 q ≤ r ∧ titsAngle q p.2 ≤ Real.pi - r})
+
+/-- Data used in the geometric part of Theorem 2.4. -/
+structure MetricGraphBoundaryInput {Y C H : Type*} [MetricSpace Y] [ProperSpace Y]
+    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C]
+    (o : Y) extends TitsComponentAction (C := C) (H := H) o, BoundaryLaws (H := H) o where
+  meets_C : ∃ p₀ ∈ S, p₀ ∈ Set.range embed
+
+open MeasureTheory
+
+/-- Use the Borel sets of the visual boundary's cone topology. -/
+noncomputable scoped instance geodesicRayMeasurableSpace {Y : Type*} [MetricSpace Y] {o : Y} :
+    MeasurableSpace (GeodesicRay o) := borel _
+
+/-- Inputs from [STA26, §3.1, (R1), Lemma 3.4(1), Proposition 3.5 and the proof of
+Lemma 2.2]. Only the strict case of Proposition 3.5 is needed for `M`. -/
+structure RawLaws (H : Type*) {Y : Type*} [Group H] [MetricSpace Y] [MulAction H Y]
+    (o : Y) (S : Set (GeodesicRay o)) where
+  ν : Measure (GeodesicRay o)
+  prob : IsProbabilityMeasure ν
+  support : ν.support = S
+  S_inv : ∀ (h : H) (ξ : GeodesicRay o), ξ ∈ S →
+    ∃ η ∈ S, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
+  M : Set (GeodesicRay o)
+  M_nonempty : M.Nonempty
+  M_sub_S : M ⊆ S
+  M_compact : IsCompact M
+  M_inv : ∀ (h : H) (ξ : GeodesicRay o), ξ ∈ M →
+    ∃ η ∈ M, ∃ B : ℝ, ∀ t : NNReal, dist (η t) (h • ξ t) ≤ B
+  thetaM : ℝ
+  thetaM_ge : Real.pi / 2 ≤ thetaM
+  ae_const : ∀ x ∈ M, ∀ᵐ z ∂ν, titsAngle x z = thetaM
+  ae_antipodal : ∀ᵐ p ∂ν.prod ν, titsAngle p.1 p.2 = Real.pi
+  ae_realized_M : ¬ ContainsFreeSubgroup2 H → Real.pi / 2 < thetaM →
+    ∀ᵐ p ∂ν.prod ν, ∀ r ∈ Set.Icc (Real.pi - thetaM) thetaM,
+      ∃ q ∈ M, titsAngle p.1 q = r ∧ titsAngle q p.2 = Real.pi - r
+  ae_realized_S : ¬ ContainsFreeSubgroup2 H →
+    ∀ᵐ p ∂ν.prod ν, ∀ r ∈ Set.Icc (0 : ℝ) Real.pi,
+      ∃ q ∈ S, titsAngle p.1 q = r ∧ titsAngle q p.2 = Real.pi - r
+
+/-- A probability law on the countable group H. -/
+structure WalkLaw (H : Type*) where
+  mass : H → ℝ
+  nonneg : ∀ h, 0 ≤ mass h
+  total : HasSum mass 1
+
+/-- Symmetry, generation, finite first moment and positive escape rate.
+Expected distances are specified by convergent sums, including for infinite support. -/
+def WalkLaw.Admissible {H Y : Type*} [Group H] [MetricSpace Y] [MulAction H Y]
+    (μ : WalkLaw H) (o : Y) : Prop :=
+  (∀ h, μ.mass h⁻¹ = μ.mass h) ∧ Subgroup.closure {h | 0 < μ.mass h} = ⊤ ∧
+  Summable (fun h : H => μ.mass h * dist o (h • o)) ∧
+  ∃ (a : ℕ → ℝ) (ℓ : ℝ), 0 < ℓ ∧
+    (∀ n, HasSum (fun v : Fin n → H => (∏ i, μ.mass (v i)) * dist o (walkProd v • o)) (a n)) ∧
+    Filter.Tendsto (fun n : ℕ => a n / n) Filter.atTop (nhds ℓ)
+
+/-- Support described by the positive lower mass of every open cone
+neighborhood. Finite partial sums witness strict lower bounds for the
+probability of a cone, also for a law with infinite support. -/
+def WalkLaw.hittingSupport {H Y : Type*} [Group H] [MetricSpace Y] [MulAction H Y]
+    (μ : WalkLaw H) (o : Y) : Set (GeodesicRay o) :=
+  {ξ | ∀ R : NNReal, ∀ ε : ℝ, 0 < ε → ∃ b : ℝ, 0 < b ∧
+    ∀ᶠ n : ℕ in Filter.atTop, ∃ paths : Finset (Fin n → H),
+      b < ∑ v ∈ paths, ∏ i, μ.mass (v i) ∧
+      ∀ v ∈ paths, ∃ γ : ℝ → Y, (let y := walkProd v • o;
+        IsGeodesicSegment o y γ ∧ (R : ℝ) < dist o y ∧
+        dist (γ ((R : ℝ) / dist o y)) (ξ R) < ε)}
+
+/-- External random-walk input. The law determines S. The graph and its
+action play no role in this hypothesis. -/
+def WalkBoundaryTheorems (H Y : Type*) [Group H] [MetricSpace Y] [MulAction H Y] : Prop :=
+  ∀ (o : Y) (μ : WalkLaw H), IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    μ.Admissible o → ¬ ContainsFreeSubgroup2 H →
+    Nonempty (RawLaws H o (μ.hittingSupport o))
 
 /-! ### Section 5: Thick Spherical Buildings and Minimal Product Splittings (Theorem 1.2 / 3.1) -/
 
@@ -444,11 +504,10 @@ instance actionKernel_normal (H : Type*) [Group H] {α : Type*} (act : MulAction
     rw [h1, h2, h3, h4, mul_inv_cancel]
     exact act.one_smul x
 
-/-- A minimal canonical splitting `X' = ℝ^m × X₁ × ... × X_k` of a geometric CAT(0) action
-([CM09, Prop. 1.5(i) & Thm. 1.9]), where each irreducible non-Euclidean factor `X_i` is
-unbounded proper CAT(0) with cocompact isometry group, geometric Tits dimension `d_i`
-satisfying `HasFlatRankLE (X_i i) (d_i i + 1)`, and either `HasFlatRankLE (X_i i) 2`
-(`d_i ≤ 1`) or thick spherical building Tits boundary without round-sphere factor. -/
+/-- Equivariant product data used from [CM09, Prop. 1.5(i) and Thm. 1.9].
+The embedding has closed convex image. Each unbounded proper CAT(0)
+factor satisfies the rank bound or the building condition. Neither
+minimality nor irreducibility is required by this formulation. -/
 structure ProductSplittingData (Γ X : Type*) [Group Γ] [MetricSpace X] [ProperSpace X]
     [Nonempty X] [MulAction Γ X] where
   m : ℕ
@@ -460,10 +519,7 @@ structure ProductSplittingData (Γ X : Type*) [Group Γ] [MetricSpace X] [Proper
   cat0_i : ∀ i : Fin k, @IsCAT0 (X_i i) (instMetric i)
   unbounded_i : ∀ i : Fin k,
     ¬ @Bornology.IsBounded (X_i i) (instMetric i).toPseudoMetricSpace.toBornology Set.univ
-  cocompact_i : ∀ i : Fin k,
-    letI := instMetric i
-    ∃ K : Set (X_i i), IsCompact K ∧ ∀ x : X_i i, ∃ φ : X_i i ≃ᵢ X_i i, ∃ y ∈ K, φ y = x
-  /-- Finite geometric Tits dimension `d_i = flat_rank(X_i) - 1` (`[Kle99, Thm. C]`). -/
+  /-- An upper bound on the geometric Tits dimension, from [Kle99, Theorem C]. -/
   d_i : Fin k → ℕ
   d_i_spec : ∀ i : Fin k, @HasFlatRankLE (X_i i) (instMetric i) (d_i i + 1)
   /-- Each factor either has flat rank `≤ 2` (`d_i ≤ 1`) or has thick spherical building boundary. -/
@@ -497,6 +553,15 @@ def BridsonHaefligerGeometricBounds (Γ X : Type*) [Group Γ] [MetricSpace X] [M
     Prop :=
   (∃ k₀ : ℕ, 0 < k₀ ∧ ∀ g : Γ, (∃ m : ℕ, 0 < m ∧ g ^ m = 1) → ∃ m : ℕ, 0 < m ∧ m ≤ k₀ ∧ g ^ m = 1) ∧
   (∀ g : Γ, IsSemisimpleIsometry (fun x : X => g • x))
+
+/-- Orbit estimate from [STA26, §3.1 (R1)–(R2), proof of Lemma 2.14].
+At positive speed some walk values give arbitrarily straight two-step broken geodesics.
+Only the ambient action is used. No conclusion about powers or translation axes is assumed. -/
+def WalkDuality (Γ X : Type*) [Group Γ] [MetricSpace X] [MulAction Γ X] : Prop :=
+  ∀ (H : Subgroup Γ) (o : X) (μ : FinSuppProb H), Group.FG H → ¬ IsAmenableGroup H →
+    μ.IsSymmetric → μ.IsGenerating → HasPositiveDrift H X μ o →
+    ∀ ε : ℝ, 0 < ε → ∃ g : H,
+      0 < dist o (g • o) ∧ (2 - ε) * dist o (g • o) ≤ dist o ((g ^ 2) • o)
 
 /-- Concrete factor-subspace induction state `(H, o₀, W_i, r_i)` satisfying `(I1)`–`(I2)`
 of Section 3 of the preprint:
@@ -532,8 +597,240 @@ structure FactorSubspaceState {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperS
     else W i = {w₀ i}
   unb_zero_eq_univ : ∀ i : Fin S.k, unb i = true → r i = 0 → W i = Set.univ
 
-/-- Typed external and bridge inputs for Theorem 1.2 / 3.1 (cited published results and
-Lemma 3.3's non-discrete flat-rank-2 engine). The induction state constructions
+/-- Lebesgue covering dimension `≤ d`: every finite open cover of `K` admits a finite open
+refinement of order at most `d + 1`. -/
+def HasCoveringDimLE (K : Type*) [TopologicalSpace K] (d : ℕ) : Prop :=
+  letI := Classical.propDecidable
+  ∀ (m : ℕ) (U : Fin m → Set K),
+    (∀ i, IsOpen (U i)) → (∀ x : K, ∃ i, x ∈ U i) →
+    ∃ (n : ℕ) (V : Fin n → Set K),
+      (∀ j, IsOpen (V j)) ∧ (∀ x : K, ∃ j, x ∈ V j) ∧
+      (∀ j, ∃ i, V j ⊆ U i) ∧
+      ∀ x : K, (Finset.univ.filter fun j : Fin n => x ∈ V j).card ≤ d + 1
+
+namespace CarrierPeriod
+
+abbrev Plane := EuclideanSpace ℝ (Fin 2)
+abbrev HalfPlane := {z : Plane // 0 ≤ z 1}
+
+noncomputable def xy (x h : ℝ) : Plane := !₂[x, h]
+
+def origin : HalfPlane := ⟨0, by simp⟩
+
+noncomputable def shift (s : ℝ) (z : HalfPlane) : HalfPlane :=
+  ⟨z.val + xy s 0, by simpa [xy] using z.property⟩
+
+variable {Y : Type*} [MetricSpace Y]
+
+/-- The horizontal period is realized by a surjective isometry of the carrier. -/
+def Periodic (H : HalfPlane → Y) : Prop :=
+  ∃ (a : Y ≃ᵢ Y) (τ : ℝ), 0 < τ ∧ ∀ z, a (H z) = H (shift τ z)
+
+/-- Open semicircle directions with a short unit-speed Tits arc leaving the semicircle.
+The basepoint belongs to the half-plane, so membership of an ideal point in its boundary
+means containment of the whole based ray. -/
+def branchDirections (H : HalfPlane → Y) : Set Plane :=
+  {v | ‖v‖ = 1 ∧ ∃ hv : 0 < v 1, ∃ (ε : ℝ) (α : ℝ → GeodesicRay (H origin)),
+    0 < ε ∧ ε ≤ Real.pi ∧
+    (∀ t : NNReal, α 0 t = H ⟨(t : ℝ) • v, by
+      simpa using mul_nonneg t.property hv.le⟩) ∧
+    (∀ r ∈ Set.Icc (0 : ℝ) ε, ∀ s ∈ Set.Icc (0 : ℝ) ε,
+      titsAngle (α r) (α s) = |r - s|) ∧
+    ∀ r ∈ Set.Ioc (0 : ℝ) ε, ∃ t : NNReal, α r t ∉ Set.range H}
+
+/-- Intrinsic bound on the separation of parallel flats. -/
+def ParallelBound (Y : Type*) [MetricSpace Y] (Λ : ℝ) : Prop :=
+  ∀ f₁ f₂ : Plane → Y, IsFlat 2 f₁ → IsFlat 2 f₂ →
+    (∃ C : ℝ, ∀ u, dist (f₁ u) (f₂ u) ≤ C) →
+    Metric.infDist (f₁ 0) (Set.range f₂) ≤ Λ
+
+end CarrierPeriod
+
+open CarrierPeriod
+
+
+/-- [STA26, proof of Lemma 2.7]. Intrinsic separation for a closed convex
+limit with the specified parallel plane bound. -/
+structure CarrierPeriodInputs (X : Type*) [MetricSpace X] : Prop where
+  sta26_separation : ∀ (U : Set X) [ProperSpace U], IsCAT0 U →
+    ∀ {Λ : ℝ}, ParallelBound U Λ →
+    ∀ (F : Plane → U), IsFlat 2 F →
+    ∀ v w : Plane, ‖v‖ = 1 → ‖w‖ = 1 → (¬ ∃ c : ℝ, v = c • w) →
+    ∀ x y : U, Λ + 2 ≤ Metric.infDist x (Set.range F) →
+    ∀ ℓ : ℝ → U, IsGeodesicLine ℓ → ℓ 0 = x →
+    (∃ C : ℝ, ∀ t : ℝ, dist (ℓ t) (F (t • v)) ≤ C) →
+    ∀ m : ℝ → U, IsGeodesicLine m → m 0 = y →
+    (∃ C : ℝ, ∀ t : ℝ, dist (m t) (F (t • w)) ≤ C) →
+    2 ≤ dist x y
+
+namespace RankTwo
+
+variable {Y : Type*} [MetricSpace Y] {o : Y}
+
+/-- Compact geometric dimension at most one for the Tits boundary.
+The truncated angle and the Tits metric define the same topology. -/
+def DimOneLE (o : Y) : Prop :=
+  ∀ (K : Type) [MetricSpace K] [CompactSpace K] (f : K → GeodesicRay o),
+    Function.Injective f →
+    (∀ x : K, ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+      ∀ y, dist x y < δ → titsAngle (f x) (f y) < ε) →
+    HasCoveringDimLE K 1
+
+/-- Visual boundary of a closed convex subspace, viewed from any basepoint. -/
+def ideal (o : Y) (A : Set Y) : Set (GeodesicRay o) :=
+  {ξ | ∃ C : ℝ, ∀ t : NNReal, ∃ y ∈ A, dist (ξ t) y ≤ C}
+
+def Ends (c : ℝ → Y) (p q : GeodesicRay o) : Prop :=
+  (∃ B : ℝ, ∀ t : NNReal, dist (p t) (c t) ≤ B) ∧
+  (∃ B : ℝ, ∀ t : NNReal, dist (q t) (c (-(t : ℝ))) ≤ B)
+
+def Translates (g : Y → Y) (c : ℝ → Y) : Prop :=
+  IsGeodesicLine c ∧ ∃ τ : ℝ, 0 < τ ∧ ∀ t, g (c t) = c (t + τ)
+
+/-- A flat in the parallel set of c with c contained in its closed a-neighborhood. -/
+def Along (c : ℝ → Y) (a : ℝ) (F : Plane → Y) : Prop :=
+  IsFlat 2 F ∧ (∀ t, Metric.infDist (c t) (Set.range F) ≤ a) ∧
+  ∀ x ∈ Set.range F, ∃ l : ℝ → Y, IsGeodesicLine l ∧ l 0 = x ∧
+    ∃ B : ℝ, ∀ t, dist (l t) (c t) ≤ B
+
+/-- An embedded unit-speed local geodesic, in angular coordinates on short subarcs. -/
+def LocalArc (α : ℝ → GeodesicRay o) (L : ℝ) : Prop :=
+  0 < L ∧ Set.InjOn α (Set.Icc 0 L) ∧ ∀ t ∈ Set.Icc (0 : ℝ) L,
+    ∃ δ : ℝ, 0 < δ ∧ ∀ s ∈ Set.Icc (0 : ℝ) L, ∀ u ∈ Set.Icc (0 : ℝ) L,
+      |s - t| < δ → |u - t| < δ → titsAngle (α s) (α u) = |s - u|
+
+/-- Off-circle arcs of lengths tending to π ending closer and closer to the antipode. -/
+def Approaches (σ : Set (GeodesicRay o)) (ξ η : GeodesicRay o) : Prop :=
+  ξ ∈ σ ∧ η ∈ σ ∧ titsAngle ξ η = Real.pi ∧
+    ∃ (L : ℕ → ℝ) (α : ℕ → ℝ → GeodesicRay o),
+      (∀ n, LocalArc (α n) (L n) ∧ α n 0 = ξ ∧ α n (L n) ∈ σ ∧
+        ∀ t ∈ Set.Ioo 0 (L n), α n t ∉ σ) ∧
+      Filter.Tendsto L Filter.atTop (nhds Real.pi) ∧
+      Filter.Tendsto (fun n => titsAngle (α n (L n)) η) Filter.atTop (nhds 0)
+
+/-- A half-plane branching off a parallel flat. The acute angle β is the
+minimum angular distance of the boundary line ends to the axis ends. -/
+def BranchAt (c : ℝ → Y) (p q : GeodesicRay o) (a β : ℝ) : Prop :=
+  ∃ (F : Plane → Y) (D : HalfPlane → Y) (l : ℝ → Y),
+    Along c a F ∧ Isometry D ∧ (∀ t, l t = D ⟨xy t 0, by simp [xy]⟩) ∧
+    Set.range l ⊆ Set.range F ∧
+    ideal o (Set.range D) ∩ ideal o (Set.range F) = ideal o (Set.range l) ∧
+    ∃ u v : GeodesicRay o, Ends l u v ∧
+      β = min (min (titsAngle p u) (titsAngle p v)) (min (titsAngle q u) (titsAngle q v))
+
+def Equator (p q : GeodesicRay o) : Set (GeodesicRay o) :=
+  {x | titsAngle p x = Real.pi / 2 ∧ titsAngle q x = Real.pi / 2}
+
+/-- The limit support is characterized by open cone neighborhoods.
+A path is counted if its endpoint has radius greater than R and its segment
+from o passes within ε of the given direction at radius R. -/
+def HittingSupport {H : Type*} [Group H] [MulAction H Y] (o : Y) (μ : FinSuppProb H) :
+    Set (GeodesicRay o) := by
+  classical
+  exact {ξ | ∀ R : NNReal, ∀ ε : ℝ, 0 < ε → ∃ b : ℝ, 0 < b ∧
+    ∀ᶠ n : ℕ in Filter.atTop, b ≤ ∑ v : Fin n → μ.supp,
+      if ∃ γ : ℝ → Y, (let y := walkProd (fun i => (v i).1) • o;
+          IsGeodesicSegment o y γ ∧ (R : ℝ) < dist o y ∧
+          dist (γ ((R : ℝ) / dist o y)) (ξ R) < ε) then pathWeight μ v else 0}
+
+/-- [STA26, Lemma 3.3], restricted to powers of a single translation
+and a constant initial ray. All limits are for the cone topology. -/
+def PowerPiConvergence (H Y : Type*) [Group H] [MetricSpace Y] [MulAction H Y] : Prop :=
+  ∀ [ProperSpace Y], IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    ∀ (g : H) (c : ℝ → Y), Translates (fun y : Y => g • y) c →
+    ∀ (o : Y) (p q : GeodesicRay o), Ends c p q →
+    ∀ (ψ : ℕ → ℕ), StrictMono ψ → ∀ (x y : GeodesicRay o) (v : ℕ → GeodesicRay o),
+    (∀ n, ∃ B : ℝ, ∀ t : NNReal, dist (v n t) (g ^ ψ n • x t) ≤ B) →
+    Filter.Tendsto v Filter.atTop (nhds y) → titsAngle p y + titsAngle q x ≤ Real.pi
+
+/-- Published geometry used after passing to a space of Tits dimension ≤ 1. -/
+structure BoundaryGeometry (Y : Type*) [MetricSpace Y] : Prop where
+  proper : ProperSpace Y
+  cat : IsCAT0 Y
+  /-- [Kle99, Theorem A], the short-triangle tripod property in dimension
+  at most one as in [STA26, Lemma 2.4]. -/
+  tripod : ∀ (o : Y), DimOneLE o → ∀ x y z : GeodesicRay o,
+    titsAngle x y + titsAngle x z + titsAngle y z < 2 * Real.pi →
+    ∃ m : GeodesicRay o, titsAngle x y = titsAngle x m + titsAngle y m ∧
+      titsAngle x z = titsAngle x m + titsAngle z m ∧
+      titsAngle y z = titsAngle y m + titsAngle z m
+  /-- [BH99, II.1 and II.9], uniqueness of short segments. -/
+  aligned : ∀ (o : Y) (x y a b : GeodesicRay o), titsAngle x y < Real.pi →
+    titsAngle x y = titsAngle x a + titsAngle y a →
+    titsAngle x y = titsAngle x b + titsAngle y b →
+    titsAngle a b = |titsAngle x a - titsAngle x b|
+  /-- [BH99, II.8–9] endpoints of a line. -/
+  ends : ∀ (o : Y) (c : ℝ → Y), IsGeodesicLine c →
+    ∃ p q : GeodesicRay o, Ends c p q ∧ titsAngle p q = Real.pi
+  /-- [MCF26, Busemann half-plane extraction]. -/
+  extract : ∀ (o : Y), DimOneLE o → ∀ (g : Y ≃ᵢ Y) (c : ℝ → Y),
+    Translates g c → ∀ (p q : GeodesicRay o), Ends c p q →
+    ∀ (a : ℝ) (F : Plane → Y), 0 ≤ a → Along c a F →
+    ∀ ξ η : GeodesicRay o, Approaches (ideal o (Set.range F)) ξ η →
+    0 < titsAngle p ξ → titsAngle p ξ < Real.pi / 2 → BranchAt c p q a (titsAngle p ξ)
+  /-- [MCF26, small-angle half-plane non-accumulation], specialized to a
+  global bound on the separation of parallel planes. -/
+  nonaccumulation : ∀ (o : Y) (g : Y ≃ᵢ Y) (c : ℝ → Y), Translates g c →
+    ∀ (p q : GeodesicRay o), Ends c p q →
+    ∀ a : ℝ, 0 ≤ a → (∃ Λ : ℝ, 0 ≤ Λ ∧ ParallelBound Y Λ) →
+    ∀ β : ℕ → ℝ, (∀ n, 0 < β n ∧ β n < Real.pi / 2 ∧ BranchAt c p q a (β n)) →
+      ¬ Filter.Tendsto β Filter.atTop (nhds 0)
+
+/-- [STA26, §3.1] and the angle-range argument of [STA26, Lemma 2.2].
+These inputs provide the laws of the hitting support. They have no rank,
+graph, periodicity or discreteness hypotheses. -/
+structure SupportInput (H Y : Type*) [Group H] [MetricSpace Y] [MulAction H Y] : Prop where
+  pi_convergence : PowerPiConvergence H Y
+  walk : ∀ [ProperSpace Y], IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    ∀ (o : Y) (μ : FinSuppProb H), Group.FG H → μ.IsSymmetric → μ.IsGenerating →
+    HasPositiveDrift H Y μ o → ¬ ContainsFreeSubgroup2 H →
+    Nonempty (RawLaws H o (HittingSupport o μ))
+
+def CocompactIsometries (Y : Type*) [MetricSpace Y] : Prop :=
+  ∃ K : Set Y, IsCompact K ∧ ∀ x : Y, ∃ φ : Y ≃ᵢ Y, ∃ y ∈ K, φ y = x
+
+/-- Geometry in the ambient factor. The strip input takes just the middle
+part of a product of a plane with an interval. -/
+structure FactorGeometry (Y : Type*) [MetricSpace Y] : Prop where
+  boundary : BoundaryGeometry Y
+  /-- [Kle99, Theorem C]. -/
+  kleiner : IsCAT0 Y → CocompactIsometries Y → HasFlatRankLE Y 2 → ∀ o : Y, DimOneLE o
+  /-- [BH99, II.2.13–14], parallel-flat splitting. -/
+  strip : IsCAT0 Y → ∀ f₁ f₂ : Plane → Y, IsFlat 2 f₁ → IsFlat 2 f₂ →
+    (∃ C : ℝ, ∀ u, dist (f₁ u) (f₂ u) ≤ C) → ∀ R : ℝ, 0 < R →
+    2 * R ≤ Metric.infDist (f₁ 0) (Set.range f₂) →
+    ∃ e : EuclideanSpace ℝ (Fin 3) → Y,
+      ∀ v w, ‖v‖ ≤ R → ‖w‖ ≤ R → dist (e v) (e w) = dist v w
+
+end RankTwo
+
+/-- Open external inputs for Case 1, independent of the product induction. -/
+structure ProductCaseOneInputs.{u} : Prop where
+  /-- [STA26, Lem. 2.2 and §3.1], projected to the angle range. A generic
+  antipodal pair realizes every angle via the hitting support in the absence of F₂. -/
+  sta26_full_angle_range : ∀ {H : Type u} [Group H] {Y : Type} [MetricSpace Y]
+      [ProperSpace Y] [MulAction H Y] (μ : FinSuppProb H) (o : Y),
+    Group.FG H → ¬ IsAmenableGroup H → IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    μ.IsSymmetric → μ.IsGenerating → HasPositiveDrift H Y μ o → ¬ ContainsFreeSubgroup2 H →
+    ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∃ ξ η : GeodesicRay o, titsAngle ξ η = θ
+  /-- [MCF26, §3, spherical building component theorem], specialized to the
+  whole boundary, so containment of the hitting support is automatic. Its use
+  of this paper is limited to Lemma 2.1, independent of the product theorem. -/
+  mcf26_building : ∀ {H : Type u} [Group H] {Y : Type} [MetricSpace Y]
+      [ProperSpace Y] [MulAction H Y] (μ : FinSuppProb H) (o : Y),
+    Group.FG H → ¬ IsAmenableGroup H → IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    μ.IsSymmetric → μ.IsGenerating → HasPositiveDrift H Y μ o →
+    IsThickSphericalBuilding (GeodesicRay o) titsAngle → ContainsFreeSubgroup2 H
+
+open scoped Classical in
+/-- The spectral bound for the symmetric random walk [Kes59]. -/
+def KestenSpectralEstimate (Γ : Type*) [Group Γ] : Prop :=
+  ∀ (H : Subgroup Γ) (μ : FinSuppProb H),
+    Group.FG H → ¬ IsAmenableGroup H → μ.IsSymmetric → μ.IsGenerating →
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ (n : ℕ) (h : H),
+      (∑ v : Fin n → μ.supp with walkProd (fun i => (v i).1) = h, pathWeight μ v) ≤ ρ ^ n
+
+/-- External inputs to Theorem 1.2 / 3.1. The induction state constructions
 (initial state, unbounded factor existence, Fekete subadditivity + Kesten positive-drift factor
 extraction, Case 2 stabilization + half-flat limit + parallel-set descent + circumcenter,
 Case 3 Izeki + Tits descent, Case 4 coordinate-hyperbolic extraction, and complexity minimization)
@@ -543,32 +840,19 @@ structure ProductTheoremInputs.{u} (Γ : Type u) (X : Type*) [Group Γ] [MetricS
     (S : ProductSplittingData Γ X) where
   hAB : AdamsBallmannCaprace Γ X hact
   hBH : BridsonHaefligerGeometricBounds Γ X
-  /-- `[Tit72, Thm. 1]`: every subgroup of `Isom(ℝ^r)` containing no `F₂` is amenable. -/
+  /-- `[Tit72, Thm. 1]`: every finitely generated subgroup of `Isom(ℝ^r)` containing no `F₂` is amenable. -/
   tits_linear_eucl : ∀ (r : ℕ) (H : Type u) [Group H] (act : MulAction H (EuclideanSpace ℝ (Fin r))),
-    (∀ h : H, Isometry (fun v : EuclideanSpace ℝ (Fin r) => act.smul h v)) →
+    Group.FG H → (∀ h : H, Isometry (fun v : EuclideanSpace ℝ (Fin r) => act.smul h v)) →
     ¬ ContainsFreeSubgroup2 H →
     IsAmenableGroup (H ⧸ actionKernel H act)
-  /-- `[Kes59]`: a symmetric finite-support generating random walk of a finitely generated
-  nonamenable subgroup of a geometric CAT(0) group has positive linear drift on `X`. -/
-  kesten_pos_drift : ∀ (H : Subgroup Γ) (o : X) (μ : FinSuppProb H),
-    Group.FG H → ¬ IsAmenableGroup H → μ.IsSymmetric → μ.IsGenerating →
-    HasPositiveDrift H X μ o
-  /-- `[Kle99, Thm. C]`: if `ℝ^r × W` embeds isometrically into `X_i` with `W` unbounded closed
-  convex, then `r ≤ d_i = dim ∂_T X_i`. -/
-  kleiner_join_bound : ∀ (i : Fin S.k) (r : ℕ) (W : Set (S.X_i i)),
-    @IsClosedConvex (S.X_i i) (S.instMetric i) W →
-    ¬ @Bornology.IsBounded (S.X_i i) (S.instMetric i).toPseudoMetricSpace.toBornology W →
-    (∃ P : EuclideanSpace ℝ (Fin r) → W → S.X_i i,
-      ∀ u v x y, (@dist (S.X_i i) (S.instMetric i).toDist (P u x) (P v y)) ^ 2 =
-        dist u v ^ 2 + (@dist (S.X_i i) (S.instMetric i).toDist x.1 y.1) ^ 2) →
-    r ≤ S.d_i i
+  kesten : KestenSpectralEstimate Γ
   /-- `[BH99, Prop. II.6.9]`: an element acting semisimply on `X` acts semisimply on each factor `X_i`. -/
   bh99_prod_semisimple : ∀ (g : S.Γ₀) (i : Fin S.k),
     IsSemisimpleIsometry (fun x : X => g.1 • x) →
     @IsSemisimpleIsometry (S.X_i i) (S.instMetric i) (fun x => (S.act_i i).smul g x)
-  /-- `[BH99, Thm. II.2.14]` (iterated parallel-set splitting): for an isometrically embedded
-  `m`-flat `F : ℝ^m → X_j` whose coordinate rays are fixed by `H' ≤ Γ₀`, the parallel set `P(F)`
-  splits isometrically as `ℝ^m × W'` with `W'` nonempty closed convex and `H'` acting by
+  /-- `[BH99, Thm. II.2.14]` (equivariant product embedding from the parallel-set theorem): for an isometrically embedded
+  `m`-flat `F : ℝ^m → X_j` whose coordinate rays are fixed by `H' ≤ Γ₀`, the input gives an isometrically
+  embedded product `ℝ^m × W'` with `W'` nonempty closed convex and `H'` acting by
   `(u + β h', actW' h' y)`. (The stabilization and half-flat limit producing `F` of dimension
   `r_j + 1` in Theorem 3.1 Case 2 are proved in Lean in `ProductsIzeki.lean`.) -/
   bh99_flat_parallel_split : ∀ (j : Fin S.k) (m : ℕ) (H' : Subgroup S.Γ₀)
@@ -608,56 +892,19 @@ structure ProductTheoremInputs.{u} (Γ : Type u) (X : Type*) [Group Γ] [MetricS
       IsFlat r f ∧ Set.range f ⊆ W ∧
       (∀ h : H, Isometry (fun u => actF.smul h u)) ∧
       (∀ (h : H) (u : EuclideanSpace ℝ (Fin r)), h • f u = f (actF.smul h u))
-  /-- `[STA26, Thm. 3.1(1) & Lem. 3.4 + Prop. 3.5]`: positive drift of `(st.H, μ)` on an
-  unbounded factor `W_i` where `X_i` has flat rank `≤ 1`, or `∂_T X_i` is a thick spherical
-  building, or `r_i = d_i` (`dim ∂_T W_i = 0`), produces `F₂ ≤ st.H`. -/
-  sta26_case1 : ∀ (st : FactorSubspaceState S) (μ : FinSuppProb st.H) (i : Fin S.k),
+  case_one : ProductCaseOneInputs.{u}
+  /-- [STA26, §3.1] Applied to the ambient action, before projecting to factors. -/
+  orbit_duality : WalkDuality Γ X
+  /-- Geometry of the factor, independent of the projected action. -/
+  geom : ∀ i : Fin S.k, @RankTwo.FactorGeometry (S.X_i i) (S.instMetric i)
+  /-- [STA26, §3.1] boundary measure and π-convergence inputs. -/
+  support : ∀ (i : Fin S.k) (H : Subgroup S.Γ₀),
     letI := S.instMetric i
-    letI : MulAction st.H (S.X_i i) :=
+    letI : MulAction H (S.X_i i) :=
       { smul := fun h x => (S.act_i i).smul h.1 x
         one_smul := fun x => (S.act_i i).one_smul x
         mul_smul := fun a b x => (S.act_i i).mul_smul a.1 b.1 x }
-    μ.IsSymmetric → μ.IsGenerating →
-    st.unb i = true → HasPositiveDrift st.H (S.X_i i) μ (st.w₀ i) →
-    (@HasFlatRankLE (S.X_i i) (S.instMetric i) 1 ∨
-     @IsThickSphericalBuilding (@GeodesicRay (S.X_i i) (S.instMetric i) (S.o_i i))
-       (@titsAngle (S.X_i i) (S.instMetric i) (S.o_i i)) ∨
-     st.r i = S.d_i i) →
-    ContainsFreeSubgroup2 st.H
-  /-- `[STA26, Lem. 2.14]`: on the active product `Y_+ = ∏_{unb i} X_i` with positive drift,
-  semisimple coordinate actions, and a uniform finite-order bound `k₀` on elements fixing a
-  point in every active factor, there exists `g ∈ st.H` with no common fixed point across the
-  active factors. -/
-  sta26_lem_2_14_prod : ∀ (st : FactorSubspaceState S) (μ : FinSuppProb st.H) (k₀ : ℕ),
-    μ.IsSymmetric → μ.IsGenerating → 0 < k₀ →
-    (∀ i : Fin S.k, st.unb i = true →
-      letI := S.instMetric i
-      letI : MulAction st.H (S.X_i i) :=
-        { smul := fun h x => (S.act_i i).smul h.1 x
-          one_smul := fun x => (S.act_i i).one_smul x
-          mul_smul := fun a b x => (S.act_i i).mul_smul a.1 b.1 x }
-      st.W i = Set.univ ∧ HasPositiveDrift st.H (S.X_i i) μ (st.w₀ i)) →
-    (∀ h : st.H, (∀ i : Fin S.k, st.unb i = true → ∃ x : S.X_i i, (S.act_i i).smul h.1 x = x) →
-      ∃ m : ℕ, 0 < m ∧ m ≤ k₀ ∧ h ^ m = 1) →
-    ∃ g : st.H, ¬ (∀ i : Fin S.k, st.unb i = true → ∃ x : S.X_i i, (S.act_i i).smul g.1 x = x)
-  /-- `[STA26, Sec. 2]` single-factor flat-rank-2 engine (non-discrete applicability verified in
-  Lemma 3.3 of the preprint): on a proper cocompact CAT(0) factor `X_{i₀}` of flat rank `≤ 2`,
-  positive drift + no boundary fixed point + semisimple action + a hyperbolic element `g ∈ H`
-  yields `F₂ ≤ H`. -/
-  sta26_lem_3_3_rank2_factor : ∀ (i₀ : Fin S.k) (H : Subgroup S.Γ₀) (μ : FinSuppProb H)
-    (w₀ : S.X_i i₀),
-    letI := S.instMetric i₀
-    letI : MulAction H (S.X_i i₀) :=
-      { smul := fun h x => (S.act_i i₀).smul h.1 x
-        one_smul := fun x => (S.act_i i₀).one_smul x
-        mul_smul := fun a b x => (S.act_i i₀).mul_smul a.1 b.1 x }
-    Group.FG H → μ.IsSymmetric → μ.IsGenerating →
-    HasFlatRankLE (S.X_i i₀) 2 →
-    HasPositiveDrift H (S.X_i i₀) μ w₀ →
-    ¬ FixesBoundaryPoint H w₀ →
-    (∀ h : H, IsSemisimpleIsometry (fun x : S.X_i i₀ => h • x)) →
-    (∃ g : H, IsHyperbolicIsometry (fun x : S.X_i i₀ => g • x)) →
-    ContainsFreeSubgroup2 H
+    RankTwo.SupportInput H (S.X_i i)
 
 /-! ### Section 6: Flat Torus Splitting & Centralizers (Section 4 & Theorem 1.3 / 4.3) -/
 
@@ -678,7 +925,6 @@ structure FlatTorusSplitting {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSp
       dist u v ^ 2 + (@dist Y instMetricY.toDist y₁ y₂) ^ 2
   vec : A → EuclideanSpace ℝ (Fin d)
   vec_add : ∀ a b : A, vec (a * b) = vec a + vec b
-  vec_norm_eq_tau : ∀ a : A, ‖vec a‖ = translationLength (fun x : X => a.1 • x)
   vec_basis_linIndep : LinearIndependent ℝ (fun i : Fin d =>
     vec (isoZ.symm (Multiplicative.ofAdd (Pi.single i 1))))
   lattice_fund_domain : ∃ B : Set (EuclideanSpace ℝ (Fin d)), IsCompact B ∧
@@ -758,20 +1004,10 @@ def BieberbachEuclideanAmenable.{u} : Prop :=
       {h : H | ((fun v => act.smul h v) '' K ∩ K).Nonempty}.Finite) →
     IsAmenableGroup H
 
-/-- Published geometry of the universal cover `X` of a closed real-analytic 4-manifold of
-nonpositive sectional curvature:
-- Higher rank (`[Bal85, BS87]` Rank Rigidity in dimension 4, ruling out irreducible higher-rank
-  symmetric spaces since `dim(SL₃(ℝ)/SO(3)) = 5 > 4`): `X` splits into `ℝ^m` and irreducible
-  factors each of flat rank `≤ 2`;
-- Rank one (`[HS98, Sch89, Xie04]` 5-alternative classification of Tits components): `X` has
-  flat rank `≤ 3`, and for every f.g. nonamenable `H ≤ Γ` without `F₂`, the Tits component `C`
-  containing the hitting support `S` (with antipodal pair in `S` by Lemma 2.1) satisfies one of
-  the five published geometric alternatives: (i) singleton `Subsingleton C`, (v) isometric to a
-  closed interval `[0, L]` with `L < π`, (ii)/(iii) `C = ∂F` with bounded transverse factor `Y`
-  in the parallel set `P(F) = F × Y`, or (iv) complete CAT(1) metric graph with uniformly
-  separated vertices. All exclusions (i)/(v), circumcenter fixed point in (ii)/(iii), and metric
-  graph fixed point + rank-3 centralizer contradiction in (iv) are proved in Lean in
-  `StrongTitsCAT0.Proofs.FourManifolds`. -/
+/-- Reduced alternatives for the final subgroup argument of Theorem 1.1.
+The proof in ManifoldReduction constructs this record from separate
+geometric and walk results. It retains the data needed to exclude each
+case, without recording the provenance of the chosen sets or splittings. -/
 structure RealAnalytic4ManifoldData.{u} (Γ : Type u) (X : Type*) [Group Γ] [MetricSpace X]
     [ProperSpace X] [Nonempty X] [MulAction Γ X] (hact : IsGeometricAction Γ X) where
   o : X
@@ -817,23 +1053,12 @@ structure RealAnalytic4ManifoldData.{u} (Γ : Type u) (X : Type*) [Group Γ] [Me
             -- (iv): C is a complete CAT(1) metric-graph structure with supplied boundary data
             (Nonempty (@CompleteCAT1MetricGraph C instC) ∧
              ∃ (μ : FinSuppProb H), μ.IsSymmetric ∧ μ.IsGenerating ∧ HasPositiveDrift H X μ o ∧
-               Nonempty (@MetricGraphBoundaryInput X C H _ _ instC _ _ actC o μ))))
+               Nonempty (@MetricGraphBoundaryInput X C H _ _ instC _ _ actC o))))
 
 /-! ### Section 8: Local Hausdorff Convergence, Covering Dimension, Asymptotic Cones, and Carriers (Section 5) -/
 
-/-- Lebesgue covering dimension `≤ d`: every finite open cover of `K` admits a finite open
-refinement of order at most `d + 1`. -/
-def HasCoveringDimLE (K : Type*) [TopologicalSpace K] (d : ℕ) : Prop :=
-  letI := Classical.propDecidable
-  ∀ (m : ℕ) (U : Fin m → Set K),
-    (∀ i, IsOpen (U i)) → (∀ x : K, ∃ i, x ∈ U i) →
-    ∃ (n : ℕ) (V : Fin n → Set K),
-      (∀ j, IsOpen (V j)) ∧ (∀ x : K, ∃ j, x ∈ V j) ∧
-      (∀ j, ∃ i, V j ⊆ U i) ∧
-      ∀ x : K, (Finset.univ.filter fun j : Fin n => x ∈ V j).card ≤ d + 1
-
 /-- Local Hausdorff (Chabauty–Fell) convergence of nonempty closed subsets `A_j → A_∞` in `X`
-(noting Mathlib sets `Metric.infDist x ∅ = 0`; every use below requires nonemptiness):
+(Mathlib assigns distance zero to the empty set, so the formula alone cannot exclude empty limits):
 locally uniform convergence of `x ↦ infDist x (A_j)` to `x ↦ infDist x A_∞`. -/
 def LocalHausdorffTendsto {X : Type*} [MetricSpace X] (A : ℕ → Set X) (A_inf : Set X) : Prop :=
   ∀ (x₀ : X) (R ε : ℝ), 0 < ε →
@@ -872,13 +1097,22 @@ def IsAsymptoticSubset {X : Type*} [MetricSpace X] (W : Set X)
     ∃ (r : ℝ) (φ : K → X), 1 / ε ≤ r ∧ (∀ x ∈ S, φ x ∈ W) ∧
       ∀ x ∈ S, ∀ y ∈ S, |r⁻¹ * dist (φ x) (φ y) - dist x y| < ε
 
-/-- Typed external and Section 5 bridge inputs for Theorem 1.4 and Corollary 5.4.
-Lean proves Lemma 5.1 parts (1), (4) and covering-dimension versions of parts (2)–(3), the
-2-separated closed-ball properness packing bound of Lemma 5.2, the transverse dimension drop
-to `≤ 1` in Lemma 5.3, Theorem 1.4, and Corollary 5.4 in `StrongTitsCAT0.Proofs.Carriers`, while
-cited theorems (`[AB98]`, `[BH99]`, `[Kle99]`, `[KL20]`, Hurewicz/Brouwer) together with
-`bh99_line_parallel_split`, `sta26_transverse_dim0_free`, and
-`sta26_sec2_carrier_engine` are supplied here as explicit typed fields. -/
+/-- External facts for the transverse step, independent of the ambient carrier.
+The random-walk input uses no discreteness or faithfulness hypothesis on the action.
+The arc is parametrized proportionally to its Tits length. -/
+structure TransverseInputs.{u,v} (Γ : Type u) (X : Type v) [Group Γ] [MetricSpace X]
+    [ProperSpace X] [MulAction Γ X] (_hact : IsGeometricAction Γ X) : Prop where
+  kesten : KestenSpectralEstimate Γ
+  /-- [STA26, §3.1 and Lemma 2.2], as used in Lemma 3.3.
+  Keep just existence of a pair realizing a prescribed angle in the full range. -/
+  sta26_full_angle : ∀ (H : Subgroup Γ) (Y : Type v) [MetricSpace Y] [ProperSpace Y]
+    [MulAction H Y] (o : Y) (μ : FinSuppProb H),
+    Group.FG H → IsCAT0 Y → (∀ h : H, Isometry (fun y : Y => h • y)) →
+    μ.IsSymmetric → μ.IsGenerating → HasPositiveDrift H Y μ o → ¬ ContainsFreeSubgroup2 H →
+    ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∃ ξ η : GeodesicRay o, titsAngle ξ η = θ
+
+/-- External geometric, dimension-theoretic and random-walk inputs to
+Theorem 1.4 and Corollary 5.4. -/
 structure CarrierExternalInputs (Γ X : Type*) [Group Γ] [MetricSpace X] [ProperSpace X]
     [Nonempty X] [MulAction Γ X] (hact : IsGeometricAction Γ X) (W : Set X) where
   hAB : AdamsBallmannCaprace Γ X hact
@@ -905,10 +1139,6 @@ structure CarrierExternalInputs (Γ X : Type*) [Group Γ] [MetricSpace X] [Prope
     HasCoveringDimLE K (n - k)
   /-- Brouwer / Lebesgue dimension of the unit 3-cube: `[0, 1]³` does not have covering dim `≤ 2`. -/
   unit_cube3_not_dim2 : ¬ HasCoveringDimLE ({v : EuclideanSpace ℝ (Fin 3) | ∀ i, v i ∈ Set.Icc (0 : ℝ) 1}) 2
-  /-- Finite closed sum theorem for covering dimension of compact metric spaces. -/
-  finite_closed_sum : ∀ (K : Type) [MetricSpace K] [CompactSpace K] (A B : Set K) (d : ℕ),
-    IsClosed A → IsClosed B → A ∪ B = Set.univ →
-    HasCoveringDimLE A d → HasCoveringDimLE B d → HasCoveringDimLE K d
   /-- `[BH99, Thm. II.2.13-14]`: parallel 2-flats at distance `D` in a closed convex CAT(0) set
   `W_∞` span an isometric copy of `[0, D]³` inside `W_∞`. -/
   bh99_flat_strip_2 : ∀ (W_inf : Set X), IsClosedConvex W_inf →
@@ -920,8 +1150,8 @@ structure CarrierExternalInputs (Γ X : Type*) [Group Γ] [MetricSpace X] [Prope
                 (∀ i : Fin 3, w i ∈ Set.Icc (0 : ℝ) (Metric.infDist (f₁ 0) (Set.range f₂))) →
                 e v ∈ W_inf ∧ dist (e v) (e w) = dist v w)
   /-- `[BH99, Thm. II.2.14]` (ambient Parallel Set Theorem in `X`): for a geodesic line
-  `σ : ℝ → X` whose endpoints are fixed by `H' ≤ Γ`, the ambient parallel set `P_X(σ)` splits
-  isometrically as `ℝ × Y` with `Y` closed convex, `y₀ ∈ Y` having `y₀.1 = σ 0` and
+  `σ : ℝ → X` whose endpoints are fixed by `H' ≤ Γ`, the input supplies an isometrically
+  embedded product `ℝ × Y` with `Y` closed convex, `y₀ ∈ Y` having `y₀.1 = σ 0` and
   `e t y₀ = σ t`, `e 0 y = y`, and `H'` acting by `(t + β h', actY h' y)`. (Restricting to
   `P_{W_∞}(σ) = ℝ × W₂ ⊆ W_∞` via convexity of `dist · W_∞` is proved in `Carriers.lean`.) -/
   bh99_line_parallel_split : ∀ (H' : Subgroup Γ) (σ : ℝ → X),
@@ -933,55 +1163,10 @@ structure CarrierExternalInputs (Γ X : Type*) [Group Γ] [MetricSpace X] [Prope
       (∀ y : Y, e 0 y = y.1) ∧
       (∀ t₁ t₂ (y₁ y₂ : Y), dist (e t₁ y₁) (e t₂ y₂) ^ 2 = (t₁ - t₂) ^ 2 + dist y₁.1 y₂.1 ^ 2) ∧
       (∀ (h : H') t (y : Y), h.1 • e t y = e (t + Multiplicative.toAdd (β h)) (actY.smul h y))
-  /-- `[STA26, Lem. 3.9(4), Lem. 3.4, Prop. 3.5]`: once `P_{W_∞}(σ) = ℝ × W_2 ↪ W_∞` has
-  transverse asymptotic-cone compact dimension `≤ 1` (proved in Lean in `Carriers.lean` from
-  Lemma 5.1(1) + Hurewicz, hence `dim ∂_T W_2 ≤ 0`), SLLN on the mean-zero Busemann walk `β`
-  preserves positive drift on `W_2` and produces `F₂ ≤ H'`. -/
-  sta26_transverse_dim0_free : ∀ (H' : Subgroup Γ) (W₂ : Set X) (e : ℝ → W₂ → X)
-    (β : H' →* Multiplicative ℝ) (act₂ : MulAction H' W₂),
-    Group.FG H' → ¬ IsAmenableGroup H' →
-    IsClosedConvex W₂ → W₂.Nonempty →
-    HasAsymptoticConeCompactDimLE W₂ 1 →
-    (∀ t₁ t₂ (y₁ y₂ : W₂), dist (e t₁ y₁) (e t₂ y₂) ^ 2 = (t₁ - t₂) ^ 2 + dist y₁.1 y₂.1 ^ 2) →
-    (∀ (h : H') t (y : W₂), h.1 • e t y = e (t + Multiplicative.toAdd (β h)) (act₂.smul h y)) →
-    ContainsFreeSubgroup2 H'
-  /-- `[STA26, Sec. 2 / Thm. 2.1]` non-cocompact carrier engine inside a nonempty closed convex
-  carrier `W` of asymptotic-cone compact dimension `≤ 2`, explicitly taking as hypotheses ALL
-  five own-paper results proved in `Carriers.lean`:
-  (1) `IsClosedConvex W ∧ W.Nonempty ∧ HasAsymptoticConeCompactDimLE W 2`,
-  (2) Lemma 5.1(2) (Tits compact dimension `≤ 1` on `W` and local Hausdorff limits),
-  (3) Lemma 5.1(3) (double asymptotic cone compact dimension `≤ 2`),
-  (4) Lemma 5.1(4) (uniform parallel-flat separation `Λ_W`),
-  (5) Lemma 5.2 (properness packing bound on `2`-separated sets in closed balls),
-  (6) Lemma 5.3 (fixed boundary ray in `∂W` yields `F₂ ≤ H`). -/
-  sta26_sec2_carrier_engine :
-    IsClosedConvex W → W.Nonempty → HasAsymptoticConeCompactDimLE W 2 →
-    (∀ (g : ℕ → Γ) (W_inf : Set X),
-      IsClosedConvex W_inf → W_inf.Nonempty →
-      LocalHausdorffTendsto (fun j => (fun x : X => g j • x) '' W) W_inf →
-      ∀ (K : Type) [MetricSpace K] [CompactSpace K],
-        IsAsymptoticSubset W_inf ({v : EuclideanSpace ℝ (Fin 1) | ∀ i, v i ∈ Set.Icc (0 : ℝ) 1} × K) →
-        HasCoveringDimLE K 1) →
-    (∀ (K : Type) [MetricSpace K] [CompactSpace K] (A B : Set K),
-      IsClosed A → IsClosed B → A ∪ B = Set.univ →
-      IsAsymptoticSubset W A → IsAsymptoticSubset W B →
-      HasCoveringDimLE K 2) →
-    (∃ Λ : ℝ, 0 ≤ Λ ∧ ∀ (g : ℕ → Γ) (W_inf : Set X),
-      IsClosedConvex W_inf → W_inf.Nonempty →
-      LocalHausdorffTendsto (fun j => (fun x : X => g j • x) '' W) W_inf →
-      ∀ (f₁ f₂ : EuclideanSpace ℝ (Fin 2) → X), IsFlat 2 f₁ → IsFlat 2 f₂ →
-        Set.range f₁ ⊆ W_inf → Set.range f₂ ⊆ W_inf →
-        (∃ C : ℝ, ∀ u, dist (f₁ u) (f₂ u) ≤ C) →
-        Metric.infDist (f₁ 0) (Set.range f₂) ≤ Λ) →
-    (∀ (x₀ : X) (R : ℝ), ∃ N : ℕ, ∀ (S : Finset X),
-      (∀ x ∈ S, x ∈ Metric.closedBall x₀ R) →
-      (∀ x ∈ S, ∀ y ∈ S, x ≠ y → 2 ≤ dist x y) →
-      S.card ≤ N) →
-    ∀ (H : Subgroup Γ), Group.FG H → ¬ IsAmenableGroup H →
-      (∀ h : H, ∀ x ∈ W, h.1 • x ∈ W) →
-      (∀ (o : X), o ∈ W →
-        (∃ ξ : GeodesicRay o, (∀ t : NNReal, ξ t ∈ W) ∧ ∀ h : H, BoundaryFixes h.1 ξ) →
-        ContainsFreeSubgroup2 H) →
-      ContainsFreeSubgroup2 H
+  transverse : TransverseInputs Γ X hact
+  orbit_duality : WalkDuality Γ X
+  boundary : W.Nonempty → IsClosedConvex W → RankTwo.BoundaryGeometry W
+  support : W.Nonempty → IsClosedConvex W →
+    ∀ (H : Subgroup Γ) [MulAction H W], RankTwo.SupportInput H W
 
 end StrongTitsCAT0

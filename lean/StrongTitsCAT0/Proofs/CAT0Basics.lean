@@ -555,13 +555,12 @@ private lemma isom_ray_dist {Γ X : Type*} [Group Γ] [MetricSpace X] [MulAction
     _ = |((mkNNReal a ha : NNReal) : ℝ) - ((mkNNReal b hb : NNReal) : ℝ)| := r₀.dist_eq _ _
     _ = |a - b| := rfl
 
-/-- Direct Lean proof of Parallel-Set Stabilization (`[STA26, Lem. 3.9]` parts (1)–(3)):
+/-- Recentring and conjugacy stabilization from [STA26, Lemma 3.9].
 given a geometric action `Γ ↷ X` on a nonempty proper CAT(0) space and a finitely generated
-subgroup `H ≤ Γ` fixing a geodesic ray `r₀ : GeodesicRay o`, there exist `γ : Γ`,
+subgroup `H ≤ Γ` fixing the endpoint of a geodesic ray `r₀ : GeodesicRay o`, there exist `γ : Γ`,
 a sequence `g : ℕ → Γ`, `t : ℕ → ℝ` with `t n → ∞`, and a geodesic line `σ : ℝ → X`
 such that `g n * h * (g n)⁻¹ = γ * h * γ⁻¹` for all `h ∈ H` and `n`, and
-`s ↦ g n • r₀ (t n + s)` converges locally uniformly on `ℝ` to `σ` (with `γ H γ⁻¹`
-fixing both ends of `σ`). -/
+`s ↦ g n • r₀ (t n + s)` converges locally uniformly on `ℝ` to `σ`. The equivariant parallel product used later is a separate input. -/
 theorem parallel_set_stabilization {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace X]
     [Nonempty X] [MulAction Γ X] {o : X} (hact : IsGeometricAction Γ X)
     (H : Subgroup Γ) (hfg : Group.FG H) (r₀ : GeodesicRay o)

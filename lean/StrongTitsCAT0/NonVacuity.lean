@@ -17,9 +17,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Non-Vacuity & Consistency Witnesses for `StrongTitsCAT0.Defs`
 
-Demonstrates that the core geometric structures and hypotheses in `StrongTitsCAT0/Defs.lean`
-are jointly satisfiable on concrete mathematical objects (no contradictory or vacuous
-assumptions):
+Examples of individual definitions and selected combinations of hypotheses.
 - `isCAT0_real` & `hasFlatRankLE_real`: `ℝ` is CAT(0) of flat rank `≤ 1`.
 - `isGeometricAction_Z_real`, `adamsBallmannCaprace_Z_real`,
   `bridsonHaefligerGeometricBounds_Z_real`, `flatTorusTheoremExists_Z_real`:
@@ -328,11 +326,6 @@ theorem flatTorusTheoremExists_Z_real :
       ext i; fin_cases i
       change toRealZ (a.1 * b.1) = toRealZ a.1 + toRealZ b.1
       simp [toRealZ, toAdd_mul]
-    vec_norm_eq_tau := fun a => by
-      obtain ⟨n, hn⟩ := a.2
-      change ‖rToE1 (toRealZ a.1)‖ = translationLength (fun x : ℝ => a.1 • x)
-      rw [norm_rToE1, ← hn, htau n, toRealZ, toRealZ, toAdd_zpow, zsmul_eq_mul]
-      push_cast; rfl
     vec_basis_linIndep := by
       rw [Fintype.linearIndependent_iff]
       intro f hf i
@@ -406,7 +399,6 @@ noncomputable def productSplittingData_Z_real :
     o_i := fun i => Fin.elim0 i
     cat0_i := fun i => Fin.elim0 i
     unbounded_i := fun i => Fin.elim0 i
-    cocompact_i := fun i => Fin.elim0 i
     d_i := fun i => Fin.elim0 i
     d_i_spec := fun i => Fin.elim0 i
     factor_type := fun i => Fin.elim0 i
@@ -735,124 +727,6 @@ noncomputable def completeCAT1MetricGraph_Icc :
     · intro γ₁ γ₂ h₁ h₂ t ht
       apply Subtype.ext
       rw [unitGeod_Icc_eq h₁ ht, unitGeod_Icc_eq h₂ ht]
-  no_short_cycle := fun a b c γ_ab γ_bc γ_ca h_ab h_bc h_ca _ s₁ hs₁ s₂ hs₂ _s₃ _hs₃
-      hs₁_le hs₂_le _hs₃_le heq₁ heq₂ _heq₃ hnot₁ hnot₂ _hnot₃ => by
-    have h_ab_mem_ca : ∀ t ∈ Set.Icc (0 : ℝ) (dist a b),
-        (min (a : ℝ) (c : ℝ) ≤ (γ_ab t : ℝ) ∧ (γ_ab t : ℝ) ≤ max (a : ℝ) (c : ℝ)) →
-        t ≤ s₁ := by
-      intro t ht hmem
-      by_contra hgt; push Not at hgt
-      exact hnot₁ t ⟨hgt, ht.2⟩ ((unitGeod_Icc_image h_ca (γ_ab t)).mpr
-        ⟨by simpa [min_comm] using hmem.1, by simpa [max_comm] using hmem.2⟩)
-    have h_bc_mem_ab : ∀ t ∈ Set.Icc (0 : ℝ) (dist b c),
-        (min (a : ℝ) (b : ℝ) ≤ (γ_bc t : ℝ) ∧ (γ_bc t : ℝ) ≤ max (a : ℝ) (b : ℝ)) →
-        t ≤ s₂ := by
-      intro t ht hmem
-      by_contra hgt; push Not at hgt
-      exact hnot₂ t ⟨hgt, ht.2⟩ ((unitGeod_Icc_image h_ab (γ_bc t)).mpr hmem)
-    have hab_s1_ab : min (a : ℝ) (b : ℝ) ≤ (γ_ab s₁ : ℝ) ∧ (γ_ab s₁ : ℝ) ≤ max (a : ℝ) (b : ℝ) :=
-      (unitGeod_Icc_image h_ab (γ_ab s₁)).mp ⟨s₁, hs₁, rfl⟩
-    have hab_s1_ca : min (a : ℝ) (c : ℝ) ≤ (γ_ab s₁ : ℝ) ∧ (γ_ab s₁ : ℝ) ≤ max (a : ℝ) (c : ℝ) := by
-      have hm := (unitGeod_Icc_image h_ca (γ_ab s₁)).mp
-        ⟨dist c a - s₁, ⟨by linarith, by linarith [hs₁.1]⟩, heq₁.symm⟩
-      exact ⟨by simpa [min_comm] using hm.1, by simpa [max_comm] using hm.2⟩
-    have hbc_s2_bc : min (b : ℝ) (c : ℝ) ≤ (γ_bc s₂ : ℝ) ∧ (γ_bc s₂ : ℝ) ≤ max (b : ℝ) (c : ℝ) :=
-      (unitGeod_Icc_image h_bc (γ_bc s₂)).mp ⟨s₂, hs₂, rfl⟩
-    have hbc_s2_ab : min (a : ℝ) (b : ℝ) ≤ (γ_bc s₂ : ℝ) ∧ (γ_bc s₂ : ℝ) ≤ max (a : ℝ) (b : ℝ) :=
-      (unitGeod_Icc_image h_ab (γ_bc s₂)).mp
-        ⟨dist a b - s₂, ⟨by linarith, by linarith [hs₂.1]⟩, heq₂.symm⟩
-    apply Subtype.ext
-    rcases le_total (a : ℝ) (b : ℝ) with hab | hba <;>
-    rcases le_total (b : ℝ) (c : ℝ) with hbc | hcb <;>
-    rcases le_total (a : ℝ) (c : ℝ) with hac | hca
-    · -- a ≤ b ≤ c: median is b
-      have hb1 : dist a b ≤ s₁ := h_ab_mem_ca (dist a b) ⟨dist_nonneg, le_rfl⟩
-        (by rw [h_ab.2.1, min_eq_left hac, max_eq_right hac]; exact ⟨hab, hbc⟩)
-      have hs1_eq : s₁ = dist a b := le_antisymm hs₁.2 hb1
-      rw [hs1_eq, h_ab.2.1]
-      rw [min_eq_left hbc, max_eq_right hbc] at hbc_s2_bc
-      rw [min_eq_left hab, max_eq_right hab] at hbc_s2_ab
-      linarith
-    · -- a ≤ b ≤ c ≤ a => a = b = c
-      rw [min_eq_left hab, max_eq_right hab] at hab_s1_ab hbc_s2_ab
-      linarith
-    · -- a ≤ c ≤ b: median is c
-      have hdc : dist c a = (c : ℝ) - (a : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith)]
-      have hdab : dist a b = (b : ℝ) - (a : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm, abs_of_nonneg (by linarith)]
-      have hca_le : dist c a ≤ s₁ := h_ab_mem_ca (dist c a) ⟨dist_nonneg, by linarith⟩ (by
-        rw [unitGeod_Icc_eq h_ab ⟨dist_nonneg, by linarith⟩]
-        simp only [hab, ↓reduceIte, hdc, min_eq_left hac, max_eq_right hac]
-        exact ⟨by linarith, by linarith⟩)
-      have hs1_eq : s₁ = dist c a := le_antisymm hs₁_le hca_le
-      have h1 : γ_ab s₁ = c := by rw [heq₁, hs1_eq, sub_self, h_ca.1]
-      have h2_le : dist b c ≤ s₂ := h_bc_mem_ab (dist b c) ⟨dist_nonneg, le_rfl⟩
-        (by rw [h_bc.2.1, min_eq_left hab, max_eq_right hab]; exact ⟨hac, hcb⟩)
-      have hs2_eq : s₂ = dist b c := le_antisymm hs₂.2 h2_le
-      have h2 : γ_bc s₂ = c := by rw [hs2_eq, h_bc.2.1]
-      rw [h1, h2]
-    · -- c ≤ a ≤ b: median is a
-      rw [min_eq_left hab, max_eq_right hab] at hab_s1_ab
-      rw [min_eq_right hca, max_eq_left hca] at hab_s1_ca
-      have h1 : (γ_ab s₁ : ℝ) = (a : ℝ) := by linarith
-      have hdab : dist a b = (b : ℝ) - (a : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm, abs_of_nonneg (by linarith)]
-      have hdbc : dist b c = (b : ℝ) - (c : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith)]
-      have hab_le : dist a b ≤ s₂ := h_bc_mem_ab (dist a b) ⟨dist_nonneg, by linarith⟩ (by
-        rw [unitGeod_Icc_eq h_bc ⟨dist_nonneg, by linarith⟩]
-        split_ifs with hbc'
-        · have heq : (b : ℝ) = (c : ℝ) := le_antisymm hbc' hcb
-          rw [hdab, min_eq_left hab, max_eq_right hab]; exact ⟨by linarith, by linarith⟩
-        · rw [hdab, min_eq_left hab, max_eq_right hab]; exact ⟨by linarith, by linarith⟩)
-      have hs2_eq : s₂ = dist a b := le_antisymm hs₂_le hab_le
-      have h2 : γ_bc s₂ = a := by rw [heq₂, hs2_eq, sub_self, h_ab.1]
-      rw [h1, h2]
-    · -- b ≤ a ≤ c: median is a
-      rw [min_eq_right hba, max_eq_left hba] at hab_s1_ab
-      rw [min_eq_left hac, max_eq_right hac] at hab_s1_ca
-      have h1 : (γ_ab s₁ : ℝ) = (a : ℝ) := by linarith
-      have hdab : dist a b = (a : ℝ) - (b : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith)]
-      have hdbc : dist b c = (c : ℝ) - (b : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm, abs_of_nonneg (by linarith)]
-      have hab_le : dist a b ≤ s₂ := h_bc_mem_ab (dist a b) ⟨dist_nonneg, by linarith⟩ (by
-        rw [unitGeod_Icc_eq h_bc ⟨dist_nonneg, by linarith⟩]
-        simp only [hbc, ↓reduceIte, hdab, min_eq_right hba, max_eq_left hba]
-        exact ⟨by linarith, by linarith⟩)
-      have hs2_eq : s₂ = dist a b := le_antisymm hs₂_le hab_le
-      have h2 : γ_bc s₂ = a := by rw [heq₂, hs2_eq, sub_self, h_ab.1]
-      rw [h1, h2]
-    · -- b ≤ c ≤ a: median is c
-      have hdc : dist c a = (a : ℝ) - (c : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm, abs_of_nonneg (by linarith)]
-      have hdab : dist a b = (a : ℝ) - (b : ℝ) := by
-        rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith)]
-      have hca_le : dist c a ≤ s₁ := h_ab_mem_ca (dist c a) ⟨dist_nonneg, by linarith⟩ (by
-        rw [unitGeod_Icc_eq h_ab ⟨dist_nonneg, by linarith⟩]
-        split_ifs with hab'
-        · have heq : (a : ℝ) = (b : ℝ) := le_antisymm hab' hba
-          rw [hdc, min_eq_right hca, max_eq_left hca]; exact ⟨by linarith, by linarith⟩
-        · rw [hdc, min_eq_right hca, max_eq_left hca]; exact ⟨by linarith, by linarith⟩)
-      have hs1_eq : s₁ = dist c a := le_antisymm hs₁_le hca_le
-      have h1 : γ_ab s₁ = c := by rw [heq₁, hs1_eq, sub_self, h_ca.1]
-      have h2_le : dist b c ≤ s₂ := h_bc_mem_ab (dist b c) ⟨dist_nonneg, le_rfl⟩
-        (by rw [h_bc.2.1, min_eq_right hba, max_eq_left hba]; exact ⟨hbc, hca⟩)
-      have hs2_eq : s₂ = dist b c := le_antisymm hs₂.2 h2_le
-      have h2 : γ_bc s₂ = c := by rw [hs2_eq, h_bc.2.1]
-      rw [h1, h2]
-    · -- b ≤ a, c ≤ b, a ≤ c => a = b = c
-      rw [min_eq_right hba, max_eq_left hba] at hab_s1_ab hbc_s2_ab
-      linarith
-    · -- c ≤ b ≤ a: median is b
-      have hb1 : dist a b ≤ s₁ := h_ab_mem_ca (dist a b) ⟨dist_nonneg, le_rfl⟩
-        (by rw [h_ab.2.1, min_eq_right hca, max_eq_left hca]; exact ⟨hcb, hba⟩)
-      have hs1_eq : s₁ = dist a b := le_antisymm hs₁.2 hb1
-      rw [hs1_eq, h_ab.2.1]
-      rw [min_eq_right hcb, max_eq_left hcb] at hbc_s2_bc
-      rw [min_eq_right hba, max_eq_left hba] at hbc_s2_ab
-      linarith
   alphaMin := Real.pi / 4
   alphaMin_pos := by linarith [Real.pi_pos]
   vertices := {⟨0, le_rfl, by linarith [Real.pi_pos]⟩, ⟨Real.pi / 4, by linarith [Real.pi_pos], le_rfl⟩}

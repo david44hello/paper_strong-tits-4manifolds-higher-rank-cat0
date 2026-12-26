@@ -3,7 +3,12 @@ module
 
 public import StrongTitsCAT0.Defs
 public import StrongTitsCAT0.Proofs.Amenability
+public import StrongTitsCAT0.Proofs.Kesten
+import Mathlib.GroupTheory.Schreier
 public import StrongTitsCAT0.Proofs.CAT0Basics
+public import StrongTitsCAT0.Proofs.Orbit
+public import StrongTitsCAT0.Proofs.RankTwoFactor
+public import StrongTitsCAT0.Proofs.ProductCaseOne
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Subadditive
@@ -36,258 +41,6 @@ satisfying `(I1)`–`(I2)` and genuine random-walk drift `HasPositiveDrift`:
 
 namespace StrongTitsCAT0
 
-/-! ### Helper Lemmas: `Group.FG`, Concrete Symmetric Measures, and Subadditive Drift -/
-
-/-- Transport `Group.FG` along a group isomorphism. -/
-lemma group_fg_of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (e : G₁ ≃* G₂) (hfg : Group.FG G₁) : Group.FG G₂ := by
-  classical
-  obtain ⟨F, hF⟩ := hfg
-  refine ⟨F.image e, ?_⟩
-  rw [eq_top_iff]
-  intro x _
-  have hy : e.symm x ∈ Subsemigroup.closure (F : Set G₁) := by rw [hF]; trivial
-  have hmap : ∀ z ∈ Subsemigroup.closure (F : Set G₁),
-      e z ∈ Subsemigroup.closure ((F.image e : Finset G₂) : Set G₂) := by
-    intro z hz
-    refine Subsemigroup.closure_induction
-      (p := fun w _ => e w ∈ Subsemigroup.closure ((F.image e : Finset G₂) : Set G₂))
-      ?_ ?_ hz
-    · intro w hw
-      exact Subsemigroup.subset_closure (Finset.mem_coe.mpr (Finset.mem_image_of_mem e hw))
-    · intro a b _ _ ha hb
-      rw [map_mul]; exact Subsemigroup.mul_mem _ ha hb
-  simpa using hmap (e.symm x) hy
-
-/-- Transport a `FinSuppProb` along a group isomorphism `e : G₁ ≃* G₂`. -/
-noncomputable def FinSuppProb.mapMulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (e : G₁ ≃* G₂) (μ : FinSuppProb G₁) : FinSuppProb G₂ := by
-  classical
-  exact
-    { supp := μ.supp.image e
-      weight := fun g => μ.weight (e.symm g)
-      nonneg := fun g => μ.nonneg (e.symm g)
-      support_subset := fun g hg => by
-        apply μ.support_subset
-        intro hmem
-        exact hg (Finset.mem_image.mpr ⟨e.symm g, hmem, e.apply_symm_apply g⟩)
-      sum_eq_one := by
-        rw [Finset.sum_image (fun a _ b _ h => e.injective h)]
-        simpa using μ.sum_eq_one }
-
-lemma FinSuppProb.mem_mapMulEquiv_supp {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (e : G₁ ≃* G₂) (μ : FinSuppProb G₁) (g : G₂) :
-    g ∈ (μ.mapMulEquiv e).supp ↔ e.symm g ∈ μ.supp := by
-  classical
-  dsimp only [FinSuppProb.mapMulEquiv]
-  rw [Finset.mem_image]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa using ha
-  · intro hg
-    exact ⟨e.symm g, hg, e.apply_symm_apply g⟩
-
-lemma FinSuppProb.mapMulEquiv_isSymmetric {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (e : G₁ ≃* G₂) {μ : FinSuppProb G₁} (hsym : μ.IsSymmetric) :
-    (μ.mapMulEquiv e).IsSymmetric := by
-  intro g
-  change μ.weight (e.symm g⁻¹) = μ.weight (e.symm g)
-  rw [map_inv]
-  exact hsym (e.symm g)
-
-lemma FinSuppProb.mapMulEquiv_isGenerating {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (e : G₁ ≃* G₂) {μ : FinSuppProb G₁} (hgen : μ.IsGenerating) :
-    (μ.mapMulEquiv e).IsGenerating := by
-  rw [FinSuppProb.IsGenerating, eq_top_iff]
-  intro x _
-  have hx : e.symm x ∈ Subgroup.closure {g : G₁ | 0 < μ.weight g} := by rw [hgen]; trivial
-  have hmap : ∀ z ∈ Subgroup.closure {g : G₁ | 0 < μ.weight g},
-      e z ∈ Subgroup.closure {g : G₂ | 0 < (μ.mapMulEquiv e).weight g} := by
-    intro z hz
-    refine Subgroup.closure_induction
-      (p := fun w _ => e w ∈ Subgroup.closure {g : G₂ | 0 < (μ.mapMulEquiv e).weight g})
-      ?_ ?_ ?_ ?_ hz
-    · intro w hw
-      apply Subgroup.subset_closure
-      show 0 < μ.weight (e.symm (e w))
-      simpa using hw
-    · rw [map_one]; exact Subgroup.one_mem _
-    · intro a b _ _ ha hb; rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-    · intro a _ ha; rw [map_inv]; exact Subgroup.inv_mem _ ha
-  simpa using hmap (e.symm x) hx
-
-/-- Every finitely generated group admits a concrete symmetric generating `FinSuppProb`. -/
-lemma exists_symm_gen_prob {H : Type*} [Group H] (hfg : Group.FG H) :
-    ∃ μ : FinSuppProb H, μ.IsSymmetric ∧ μ.IsGenerating := by
-  classical
-  obtain ⟨F, hF⟩ := hfg
-  let S : Finset H := insert 1 (F ∪ F.image (·⁻¹))
-  have h1S : (1 : H) ∈ S := Finset.mem_insert_self 1 _
-  have hScard_pos : (0 : ℝ) < (S.card : ℝ) := by
-    exact_mod_cast (Finset.card_pos.mpr ⟨1, h1S⟩)
-  have hS_sym : ∀ g : H, g⁻¹ ∈ S ↔ g ∈ S := by
-    intro g
-    have haux : ∀ x : H, x ∈ S → x⁻¹ ∈ S := by
-      intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx'
-      · simpa using h1S
-      · rcases Finset.mem_union.mp hx' with hxF | hxInv
-        · exact Finset.mem_insert_of_mem (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hxF))
-        · rcases Finset.mem_image.mp hxInv with ⟨y, hyF, rfl⟩
-          rw [inv_inv]
-          exact Finset.mem_insert_of_mem (Finset.mem_union_left _ hyF)
-    exact ⟨fun h => by simpa using haux g⁻¹ h, haux g⟩
-  let μ : FinSuppProb H :=
-    { supp := S
-      weight := fun g => if g ∈ S then (S.card : ℝ)⁻¹ else 0
-      nonneg := fun g => by split_ifs <;> positivity
-      support_subset := fun g hg => ite_eq_right hg
-      sum_eq_one := by
-        calc ∑ g ∈ S, (if g ∈ S then (S.card : ℝ)⁻¹ else 0)
-            = ∑ _g ∈ S, (S.card : ℝ)⁻¹ := Finset.sum_congr rfl fun g hg => ite_eq_left hg
-          _ = (S.card : ℝ) * (S.card : ℝ)⁻¹ := by simp
-          _ = 1 := mul_inv_cancel₀ hScard_pos.ne' }
-  refine ⟨μ, ?_, ?_⟩
-  · intro g
-    change (if g⁻¹ ∈ S then (S.card : ℝ)⁻¹ else 0) = (if g ∈ S then (S.card : ℝ)⁻¹ else 0)
-    simp only [hS_sym g]
-  · rw [FinSuppProb.IsGenerating, eq_top_iff]
-    intro x _
-    have hx : x ∈ Subsemigroup.closure (F : Set H) := by rw [hF]; trivial
-    refine Subsemigroup.closure_induction
-      (p := fun w _ => w ∈ Subgroup.closure {g : H | 0 < μ.weight g}) ?_ ?_ hx
-    · intro w hw
-      apply Subgroup.subset_closure
-      have hwS : w ∈ S := Finset.mem_insert_of_mem (Finset.mem_union_left _ hw)
-      show 0 < (if w ∈ S then (S.card : ℝ)⁻¹ else 0)
-      rw [ite_eq_left_iff.mpr (fun h => absurd hwS h)]
-      exact inv_pos.mpr hScard_pos
-    · intro a b _ _ ha hb
-      exact Subgroup.mul_mem _ ha hb
-
-lemma pathWeight_nonneg {G : Type*} (μ : FinSuppProb G) {n : ℕ} (v : Fin n → μ.supp) :
-    0 ≤ pathWeight μ v :=
-  Finset.prod_nonneg fun i _ => μ.nonneg (v i).1
-
-lemma sum_pathWeight_eq_one {G : Type*} (μ : FinSuppProb G) (n : ℕ) :
-    ∑ v : Fin n → μ.supp, pathWeight μ v = 1 := by
-  have h1 : ∑ v : Fin n → μ.supp, ∏ i : Fin n, μ.weight (v i).1 =
-      ∏ _i : Fin n, ∑ x : μ.supp, μ.weight x.1 :=
-    (Fintype.prod_sum (fun (_ : Fin n) (x : μ.supp) => μ.weight x.1)).symm
-  have h2 : ∑ x : μ.supp, μ.weight x.1 = 1 := by
-    rw [Finset.univ_eq_attach, Finset.sum_attach μ.supp μ.weight]
-    exact μ.sum_eq_one
-  change ∑ v : Fin n → μ.supp, ∏ i : Fin n, μ.weight (v i).1 = 1
-  rw [h1, Finset.prod_congr rfl fun _ _ => h2, Finset.prod_const_one]
-
-lemma walkExpectedDist_nonneg {G X : Type*} [Group G] [MetricSpace X] [MulAction G X]
-    (μ : FinSuppProb G) (o : X) (n : ℕ) :
-    0 ≤ walkExpectedDist μ o n :=
-  Finset.sum_nonneg fun v _ => mul_nonneg (pathWeight_nonneg μ v) dist_nonneg
-
-lemma walkProd_append {G : Type*} [Group G] {m n : ℕ}
-    (v₁ : Fin m → G) (v₂ : Fin n → G) :
-    walkProd (Fin.append v₁ v₂) = walkProd v₁ * walkProd v₂ := by
-  dsimp only [walkProd]
-  rw [List.ofFn_fin_append, List.prod_append]
-
-/-- Fekete subadditivity of `walkExpectedDist μ o` for any isometric action. -/
-private lemma walkExpectedDist_subadditive {G X : Type*} [Group G] [MetricSpace X] [MulAction G X]
-    (hiso : ∀ g : G, Isometry (fun x : X => g • x)) (μ : FinSuppProb G) (o : X) :
-    Subadditive (fun n : ℕ => walkExpectedDist μ o n) := by
-  intro m n
-  let e : (Fin m → μ.supp) × (Fin n → μ.supp) ≃ (Fin (m + n) → μ.supp) :=
-    (Equiv.sumArrowEquivProdArrow (Fin m) (Fin n) μ.supp).symm.trans
-      (Equiv.arrowCongr finSumFinEquiv (Equiv.refl μ.supp))
-  have he_app : ∀ (v₁ : Fin m → μ.supp) (v₂ : Fin n → μ.supp),
-      e (v₁, v₂) = Fin.append v₁ v₂ := by
-    intro v₁ v₂
-    ext i
-    refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-    · simp [e, Fin.append_left]
-    · simp [e, Fin.append_right]
-  have he_pw : ∀ (v₁ : Fin m → μ.supp) (v₂ : Fin n → μ.supp),
-      pathWeight μ (e (v₁, v₂)) = pathWeight μ v₁ * pathWeight μ v₂ := by
-    intro v₁ v₂
-    rw [he_app]
-    dsimp only [pathWeight]
-    rw [Fin.prod_univ_add]
-    congr 1
-    · exact Finset.prod_congr rfl fun i _ => by simp [Fin.append_left]
-    · exact Finset.prod_congr rfl fun j _ => by simp [Fin.append_right]
-  have he_wp : ∀ (v₁ : Fin m → μ.supp) (v₂ : Fin n → μ.supp),
-      walkProd (fun i => (e (v₁, v₂) i).1) =
-        walkProd (fun i => (v₁ i).1) * walkProd (fun j => (v₂ j).1) := by
-    intro v₁ v₂
-    rw [he_app]
-    have hfun : (fun i => (Fin.append v₁ v₂ i).1) =
-        Fin.append (fun i => (v₁ i).1) (fun j => (v₂ j).1) := by
-      ext i
-      refine Fin.addCases (fun a => ?_) (fun b => ?_) i <;> simp [Fin.append_left, Fin.append_right]
-    rw [hfun, walkProd_append]
-  dsimp only [walkExpectedDist]
-  rw [← Equiv.sum_comp e]
-  calc ∑ p : (Fin m → μ.supp) × (Fin n → μ.supp),
-        pathWeight μ (e p) * dist o (walkProd (fun i => (e p i).1) • o)
-      ≤ ∑ p : (Fin m → μ.supp) × (Fin n → μ.supp),
-          (pathWeight μ p.1 * pathWeight μ p.2 * dist o (walkProd (fun i => (p.1 i).1) • o) +
-           pathWeight μ p.1 * pathWeight μ p.2 * dist o (walkProd (fun j => (p.2 j).1) • o)) := by
-        refine Finset.sum_le_sum fun p _ => ?_
-        rw [he_pw p.1 p.2, he_wp p.1 p.2, mul_smul]
-        have htri : dist o (walkProd (fun i => (p.1 i).1) • (walkProd (fun j => (p.2 j).1) • o)) ≤
-            dist o (walkProd (fun i => (p.1 i).1) • o) +
-            dist o (walkProd (fun j => (p.2 j).1) • o) := by
-          have h1 := dist_triangle o (walkProd (fun i => (p.1 i).1) • o)
-            (walkProd (fun i => (p.1 i).1) • (walkProd (fun j => (p.2 j).1) • o))
-          rw [(hiso (walkProd (fun i => (p.1 i).1))).dist_eq] at h1
-          exact h1
-        have hnn : 0 ≤ pathWeight μ p.1 * pathWeight μ p.2 :=
-          mul_nonneg (pathWeight_nonneg μ p.1) (pathWeight_nonneg μ p.2)
-        have hmul := mul_le_mul_of_nonneg_left htri hnn
-        linarith
-    _ = (∑ p : (Fin m → μ.supp) × (Fin n → μ.supp),
-          pathWeight μ p.1 * pathWeight μ p.2 * dist o (walkProd (fun i => (p.1 i).1) • o)) +
-        (∑ p : (Fin m → μ.supp) × (Fin n → μ.supp),
-          pathWeight μ p.1 * pathWeight μ p.2 * dist o (walkProd (fun j => (p.2 j).1) • o)) :=
-        Finset.sum_add_distrib
-    _ = (∑ v₁ : Fin m → μ.supp, pathWeight μ v₁ * dist o (walkProd (fun i => (v₁ i).1) • o)) +
-        (∑ v₂ : Fin n → μ.supp, pathWeight μ v₂ * dist o (walkProd (fun j => (v₂ j).1) • o)) := by
-        congr 1
-        · rw [Fintype.sum_prod_type]
-          refine Finset.sum_congr rfl fun v₁ _ => ?_
-          calc ∑ v₂ : Fin n → μ.supp,
-                pathWeight μ v₁ * pathWeight μ v₂ * dist o (walkProd (fun i => (v₁ i).1) • o)
-              = (∑ v₂ : Fin n → μ.supp, pathWeight μ v₂) *
-                (pathWeight μ v₁ * dist o (walkProd (fun i => (v₁ i).1) • o)) := by
-                rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun v₂ _ => by ring
-            _ = pathWeight μ v₁ * dist o (walkProd (fun i => (v₁ i).1) • o) := by
-                rw [sum_pathWeight_eq_one, one_mul]
-        · rw [Fintype.sum_prod_type_right]
-          refine Finset.sum_congr rfl fun v₂ _ => ?_
-          calc ∑ v₁ : Fin m → μ.supp,
-                pathWeight μ v₁ * pathWeight μ v₂ * dist o (walkProd (fun j => (v₂ j).1) • o)
-              = (∑ v₁ : Fin m → μ.supp, pathWeight μ v₁) *
-                (pathWeight μ v₂ * dist o (walkProd (fun j => (v₂ j).1) • o)) := by
-                rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun v₁ _ => by ring
-            _ = pathWeight μ v₂ * dist o (walkProd (fun j => (v₂ j).1) • o) := by
-                rw [sum_pathWeight_eq_one, one_mul]
-
-/-- Every isometric random walk has a well-defined nonnegative linear drift limit `ℓ ≥ 0`. -/
-lemma exists_walk_drift_limit {G X : Type*} [Group G] [MetricSpace X] [MulAction G X]
-    (hiso : ∀ g : G, Isometry (fun x : X => g • x)) (μ : FinSuppProb G) (o : X) :
-    ∃ ℓ : ℝ, 0 ≤ ℓ ∧
-      Filter.Tendsto (fun n : ℕ => walkExpectedDist μ o n / (n : ℝ)) Filter.atTop (nhds ℓ) := by
-  have hsub := walkExpectedDist_subadditive hiso μ o
-  have hbdd : BddBelow (Set.range fun n : ℕ => walkExpectedDist μ o n / (n : ℝ)) := by
-    refine ⟨0, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact div_nonneg (walkExpectedDist_nonneg μ o n) (Nat.cast_nonneg n)
-  have htend := hsub.tendsto_lim hbdd
-  have hnn : 0 ≤ hsub.lim :=
-    ge_of_tendsto htend (Filter.Eventually.of_forall fun n =>
-      div_nonneg (walkExpectedDist_nonneg μ o n) (Nat.cast_nonneg n))
-  exact ⟨hsub.lim, hnn, htend⟩
-
 lemma sum_sq_le_sq_sum {ι : Type*} (s : Finset ι) (a : ι → ℝ) (ha : ∀ i ∈ s, 0 ≤ a i) :
     ∑ i ∈ s, (a i) ^ 2 ≤ (∑ i ∈ s, a i) ^ 2 := by
   classical
@@ -311,10 +64,10 @@ def splittingComplexity {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace X
 
 lemma state_r_le {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace X] [Nonempty X]
     [MulAction Γ X] {hact : IsGeometricAction Γ X} {S : ProductSplittingData Γ X}
-    (hIn : ProductTheoremInputs Γ X hact S) (st : FactorSubspaceState S) (i : Fin S.k)
+    (_hIn : ProductTheoremInputs Γ X hact S) (st : FactorSubspaceState S) (i : Fin S.k)
     (hunb : st.unb i = true) :
     st.r i ≤ S.d_i i :=
-  hIn.kleiner_join_bound i (st.r i) (st.W i) (st.W_closedConvex i)
+  S.kleiner_join_bound hact i (st.r i) (st.W i) (st.W_closedConvex i)
     (by simpa [hunb] using st.unb_spec i) ⟨st.P_embed i, st.P_dist_sq i⟩
 
 /-- Increasing `r_j` by `1` (or turning factor `j` bounded) strictly decreases complexity. -/
@@ -423,7 +176,7 @@ lemma exists_posDrift_factor {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSp
   let μΓ : FinSuppProb HΓ := μ.mapMulEquiv eH
   let o : X := S.embed st.o₀ st.w₀
   have hKesten : HasPositiveDrift HΓ X μΓ o :=
-    hIn.kesten_pos_drift HΓ o μΓ (group_fg_of_mulEquiv eH st.hfg)
+    kesten_pos_drift_of_spectral_estimate hact hIn.kesten HΓ o μΓ (group_fg_of_mulEquiv eH st.hfg)
       (fun ham => st.hnonam (isAmenableGroup_of_mulEquiv eH.symm ham))
       (FinSuppProb.mapMulEquiv_isSymmetric eH hsym)
       (FinSuppProb.mapMulEquiv_isGenerating eH hgen)
@@ -1233,7 +986,7 @@ lemma case3_izeki_descent {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
     hIn.izeki_zero_drift j st.H μ (st.W j) (st.w₀ j) st.hfg hsym hgen (st.W_closedConvex j)
       (st.w₀_mem j) (st.W_inv j) hnpos hnfix
   have hQ_am : IsAmenableGroup (st.H ⧸ actionKernel st.H actF) :=
-    hIn.tits_linear_eucl rF st.H actF hactF_isom hnoF
+    hIn.tits_linear_eucl rF st.H actF st.hfg hactF_isom hnoF
   have hker_nonam : ¬ IsAmenableGroup (actionKernel st.H actF) := fun hkam =>
     st.hnonam (isAmenableGroup_of_extension (actionKernel st.H actF) hkam hQ_am)
   obtain ⟨H₁_sub, hH₁fg, hH₁nonam⟩ := exists_fg_not_amenable hker_nonam
@@ -1323,7 +1076,7 @@ theorem product_state_contains_free {Γ X : Type*} [Group Γ] [MetricSpace X] [P
            (@titsAngle (S.X_i i) (S.instMetric i) (S.o_i i)) ∨
          st.r i = S.d_i i)
     · rcases hC1 with ⟨i, hunb, hpos, htype⟩
-      exact hnoF (hIn.sta26_case1 st μ i hsym hgen hunb hpos htype)
+      exact hnoF (hIn.case_one.sta26_case1 hact st μ i hsym hgen hunb hpos htype)
     -- Case 2: exists unbounded `j` where `st.H` fixes a boundary ray in `st.W j`
     by_cases hC2 : ∃ j : Fin S.k, st.unb j = true ∧
         (letI := S.instMetric j
@@ -1385,7 +1138,7 @@ theorem product_state_contains_free {Γ X : Type*} [Group Γ] [MetricSpace X] [P
       have hdi_eq : S.d_i i = 1 := by omega
       have hr_eq : st.r i = 0 := by omega
       exact ⟨hpos, hnfix, hfr2_di.1, hdi_eq, hr_eq, st.unb_zero_eq_univ i hunb hr_eq⟩
-    obtain ⟨k₀, hk₀_pos, hk₀_bound⟩ := hIn.hBH.1
+    obtain ⟨k₀, _hk₀_pos, hk₀_bound⟩ := hIn.hBH.1
     have htor : ∀ h : st.H,
         (∀ i : Fin S.k, st.unb i = true → ∃ x : S.X_i i, (S.act_i i).smul h.1 x = x) →
         ∃ m : ℕ, 0 < m ∧ m ≤ k₀ ∧ h ^ m = 1 := by
@@ -1404,37 +1157,29 @@ theorem product_state_contains_free {Γ X : Type*} [Group Γ] [MetricSpace X] [P
         dsimp only [p]
         rw [S.embed_equivar h.1 st.o₀ x, st.ho₀ h]
         congr 1; funext i; exact hx i
-      have hfix_pow : ∀ n : ℕ, (h.1.1 ^ n) • p = p := by
-        intro n
-        induction n with
-        | zero => simp
-        | succ n ihn => rw [pow_succ', mul_smul, ihn, hfix_p]
-      have hfin := hact.2.2.1 {p} isCompact_singleton
-      have hrange_sub : Set.range (fun n : ℕ => h.1.1 ^ n) ⊆
-          {g : Γ | ((fun z : X => g • z) '' {p} ∩ {p}).Nonempty} := by
-        rintro _ ⟨n, rfl⟩
-        exact ⟨p, ⟨p, Set.mem_singleton p, hfix_pow n⟩, Set.mem_singleton p⟩
-      have hfin_range : (Set.range (fun n : ℕ => h.1.1 ^ n)).Finite := hfin.subset hrange_sub
-      have hnot_inj : ¬ Function.Injective (fun n : ℕ => h.1.1 ^ n) := fun hinj =>
-        Set.infinite_univ (by simpa [Set.preimage_range] using hfin_range.preimage hinj.injOn)
-      simp only [Function.Injective, not_forall] at hnot_inj
-      rcases hnot_inj with ⟨a, b, hab_eq, hab_ne⟩
-      have hex_pos : ∃ m : ℕ, 0 < m ∧ h.1.1 ^ m = 1 := by
-        rcases lt_or_gt_of_ne hab_ne with hlt | hgt
-        · refine ⟨b - a, Nat.sub_pos_of_lt hlt, ?_⟩
-          have h1 : h.1.1 ^ a * h.1.1 ^ (b - a) = h.1.1 ^ a * 1 := by
-            rw [← pow_add, Nat.add_sub_cancel' hlt.le, mul_one, hab_eq]
-          exact mul_left_cancel h1
-        · refine ⟨a - b, Nat.sub_pos_of_lt hgt, ?_⟩
-          have h1 : h.1.1 ^ b * h.1.1 ^ (a - b) = h.1.1 ^ b * 1 := by
-            rw [← pow_add, Nat.add_sub_cancel' hgt.le, mul_one, hab_eq]
-          exact mul_left_cancel h1
+      have hex_pos := torsion_at_fixed_point hact h.1.1 p hfix_p
       obtain ⟨m, hm_pos, hm_le, hm_eq⟩ := hk₀_bound h.1.1 hex_pos
       refine ⟨m, hm_pos, hm_le, ?_⟩
       ext
       simpa using hm_eq
-    obtain ⟨g, hnofix⟩ := hIn.sta26_lem_2_14_prod st μ k₀ hsym hgen hk₀_pos
-      (fun i hi => ⟨(hall4 i hi).2.2.2.2.2, (hall4 i hi).1⟩) htor
+    -- Work in the ambient space, so no discreteness on a projection is needed.
+    let HΓ : Subgroup Γ := st.H.map S.Γ₀.subtype
+    let eH : st.H ≃* HΓ := Subgroup.equivMapOfInjective st.H S.Γ₀.subtype Subtype.val_injective
+    let μΓ := μ.mapMulEquiv eH
+    let o := S.embed st.o₀ st.w₀
+    have hfgΓ := group_fg_of_mulEquiv eH st.hfg
+    have hnaΓ : ¬ IsAmenableGroup HΓ := fun h => st.hnonam (isAmenableGroup_of_mulEquiv eH.symm h)
+    have hsΓ : μΓ.IsSymmetric := FinSuppProb.mapMulEquiv_isSymmetric eH hsym
+    have hgΓ : μΓ.IsGenerating := FinSuppProb.mapMulEquiv_isGenerating eH hgen
+    obtain ⟨gΓ, hgΓpow⟩ := long_powers_of_drift hact hIn.orbit_duality HΓ o μΓ hfgΓ hnaΓ hsΓ hgΓ
+      (kesten_pos_drift_of_spectral_estimate hact hIn.kesten HΓ o μΓ hfgΓ hnaΓ hsΓ hgΓ) k₀
+    let g := eH.symm gΓ
+    have hnofix : ¬ (∀ i : Fin S.k, st.unb i = true →
+        ∃ x : S.X_i i, (S.act_i i).smul g.1 x = x) := by
+      intro h
+      obtain ⟨k, hk, hle, heq⟩ := htor g h
+      apply hgΓpow k hk hle
+      simpa [g] using congrArg eH heq
     have hss : ∀ i : Fin S.k, st.unb i = true →
         @IsSemisimpleIsometry (S.X_i i) (S.instMetric i) (fun x => (S.act_i i).smul g.1 x) :=
       fun i _ => hIn.bh99_prod_semisimple g.1 i (hIn.hBH.2 g.1.1)
@@ -1448,8 +1193,15 @@ theorem product_state_contains_free {Γ X : Type*} [Group Γ] [MetricSpace X] [P
         FixesBoundaryPoint st.H (st.w₀ i₀)) := by
       rintro ⟨ξ, hξ⟩
       exact hnfix₀ ⟨ξ, fun _ => by rw [hW₀_univ]; trivial, hξ⟩
-    exact hnoF (hIn.sta26_lem_3_3_rank2_factor i₀ st.H μ (st.w₀ i₀) st.hfg hsym hgen hfr2₀
-      hpos₀ hnfix_full (fun h => hIn.bh99_prod_semisimple h.1 i₀ (hIn.hBH.2 h.1.1)) ⟨g, hhyp₀⟩)
+    let _ := S.instMetric i₀
+    let _ := S.instProper i₀
+    let _ : MulAction st.H (S.X_i i₀) :=
+      { smul := fun h x => (S.act_i i₀).smul h.1 x
+        one_smul := fun x => (S.act_i i₀).one_smul x
+        mul_smul := fun a b x => (S.act_i i₀).mul_smul a.1 b.1 x }
+    exact hnoF (RankTwo.lemma_3_3 (st.w₀ i₀) (S.cat0_i i₀) (S.factor_cocompact hact i₀) hfr2₀
+      (hIn.geom i₀) (hIn.support i₀ st.H) st.hfg
+      (fun h => S.act_i_isom i₀ h.1) μ hsym hgen hpos₀ hnfix_full ⟨g, hhyp₀⟩)
 
 /-- Theorem 1.2 / Theorem 3.1 (products of flat-rank-two and spherical-building factors):
 Every subgroup `H ≤ Γ` of a CAT(0) group with a minimal splitting into Euclidean,
@@ -1483,8 +1235,7 @@ theorem theorem_1_2_proof {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
       have hinj : Function.Injective incl := fun a b hab =>
         Subtype.ext (Subtype.ext (congrArg (fun z : H => z.1) hab))
       exact hnoF (containsFreeSubgroup2_of_injective incl hinj hF)
-    have hH₀_nonam : ¬ IsAmenableGroup H₀ := by
-      intro hH₀am
+    have hH₀_both : Group.FG H₀ ∧ ¬ IsAmenableGroup H₀ := by
       let K_in_H' : Subgroup H' := (S.Γ₀.subgroupOf H).subgroupOf H'
       have hK_fin : K_in_H'.FiniteIndex := by
         have h1 : (S.Γ₀.subgroupOf H).FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
@@ -1499,8 +1250,10 @@ theorem theorem_1_2_proof {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
           left_inv := fun x => by ext; rfl
           right_inv := fun y => by ext; rfl
           map_mul' := fun _ _ => rfl }
+      refine ⟨group_fg_of_mulEquiv eK (by infer_instance), fun hH₀am => ?_⟩
       have hKam : IsAmenableGroup K_in_H' := isAmenableGroup_of_mulEquiv eK.symm hH₀am
       exact hH'nonam (isAmenableGroup_of_finiteIndex K_in_H' hKam)
+    obtain ⟨hH₀_fg, hH₀_nonam⟩ := hH₀_both
     let actH₀ : MulAction H₀ (EuclideanSpace ℝ (Fin S.m)) :=
       { smul := fun h v => S.act_E.smul h.1 v
         one_smul := fun v => S.act_E.one_smul v
@@ -1508,7 +1261,7 @@ theorem theorem_1_2_proof {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
     have hactH₀_isom : ∀ h : H₀, Isometry (fun v : EuclideanSpace ℝ (Fin S.m) => actH₀.smul h v) :=
       fun h => S.act_E_isom h.1
     have hQ_am : IsAmenableGroup (H₀ ⧸ actionKernel H₀ actH₀) :=
-      hIn.tits_linear_eucl S.m H₀ actH₀ hactH₀_isom hH₀_noF
+      hIn.tits_linear_eucl S.m H₀ actH₀ hH₀_fg hactH₀_isom hH₀_noF
     have hKna : ¬ IsAmenableGroup (actionKernel H₀ actH₀) := fun hkam =>
       hH₀_nonam (isAmenableGroup_of_extension (actionKernel H₀ actH₀) hkam hQ_am)
     obtain ⟨H₁_sub, hH₁fg, hH₁nonam⟩ := exists_fg_not_amenable hKna

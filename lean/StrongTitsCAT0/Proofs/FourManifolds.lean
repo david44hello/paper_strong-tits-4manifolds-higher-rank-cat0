@@ -74,7 +74,7 @@ theorem theorem_1_1_proof {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
         hcases H₀Γ hH₀Γ_fg hH₀Γ_nonam hH₀Γ_noF
       rcases halt with hsub | ⟨L, ι, hL_lt, hι_in, hι_isom⟩ |
         ⟨d, Y, instY, hPropY, hNeY, _, hcatY, hbddY, e, actF, actY, he_sq, hactF_isom, hactY_isom, he_eq⟩ |
-        ⟨⟨hG⟩, μ, hμ_sym, hμ_gen, hμ_drift, ⟨hB⟩⟩
+        ⟨⟨hG⟩, _μ, _hμ_sym, _hμ_gen, _hμ_drift, ⟨hB⟩⟩
       · -- Alternative (i): `C` is a single point, contradicting `∠_T(p, q) = π`!
         let _ := instC
         have heq : p = q := Subsingleton.elim p q
@@ -130,14 +130,14 @@ theorem theorem_1_1_proof {Γ X : Type*} [Group Γ] [MetricSpace X] [ProperSpace
         -- hence `H₀Γ` fixes `hB.embed ξ ∈ ∂X`, so Theorem 1.3(1) gives `IsVirtuallyAbelian H₀Γ`!
         have hcount : Countable H₀Γ := countable_of_group_fg hH₀Γ_fg
         have hres := @theorem_2_4_proof X C H₀Γ _ _ instC _ hcount _ actC hM.o hact.1
-          (fun h => hact.2.1 h.1) μ hμ_sym hμ_gen hμ_drift hG hB
+          (fun h => hact.2.1 h.1) hG hB
         rcases hres with ⟨ξ, hξ⟩ | hF
         · have hforb : HasFiniteBoundaryOrbit H₀Γ hM.o := by
             refine ⟨{hB.embed ξ}, Finset.singleton_nonempty _, fun h η hη => ?_⟩
             have hηeq : η = hB.embed ξ := Finset.mem_singleton.mp hη
             subst hηeq
             have hbf : BoundaryFixes h (hB.embed ξ) :=
-              (@boundaryFixes_iff_smul_eq X C H₀Γ _ _ instC _ _ actC hM.o μ hact.1 hB h ξ).mpr (hξ h)
+              (@boundaryFixes_iff_smul_eq X C H₀Γ _ _ instC _ _ actC hM.o hact.1 hB h ξ).mpr (hξ h)
             exact ⟨hB.embed ξ, Finset.mem_singleton_self _, hbf⟩
           have h13 := (theorem_1_3_proof hM.o 3 hact hfr3 hM.hAB hM.hBH hM.hFT_cyc hM.hSTA2).1
             le_rfl H₀Γ (Or.inr hforb)

@@ -15,11 +15,13 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.CompactOpen
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.Connected.Basic
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Section 2: One-Dimensional Discrete-Branching Tits Components
 
-Proves all results of Section 2.1–2.2 of the preprint directly in Lean:
+Geometric deductions for Sections 2.1–2.2
 - `geodesicRay_t2`, `isClosed_titsAngle_le` (`[BH99, Prop. II.9.5]`),
   `titsAngle_eq_pi_of_geodesicLine`, `boundaryFixes_iff_smul_eq` (using `IsCAT0 Y`);
 - `lemma_2_1_realized` & `lemma_2_1` (`lem:diam_pi`): full proof that `E_r(M) = S × S`,
@@ -29,8 +31,8 @@ Proves all results of Section 2.1–2.2 of the preprint directly in Lean:
 - `exists_vertex_free_subinterval` & `dist_edge_min_formula`: derived from `vertices_sep`,
   `is_length_space`, and `open_edge`;
 - `lemma_2_2_tripod` & `lemma_2_2_fixed` (`lem:graph_tripod`): geodesic triangles of perimeter
-  `< 2π` in a complete CAT(1) metric graph are tripods, and invariant sets of diameter `≤ π/2`
-  fix a point;
+  `< 2π` in a complete CAT(1) metric graph are tripods. A group preserving a nonempty
+  set of diameter at most π/2 has a fixed point under the stated action hypotheses.
 - `compact_ball_line_loci_empty_interior` & `proposition_2_3` (`prop:graph_arcs`): proves
   empty interior of `A_k` in `(embed '' S) ×ˢ (embed '' S)` and constructs length-`π` Tits
   geodesics in `S` with central segment in `M`;
@@ -491,8 +493,8 @@ theorem dist_edge_min_formula {C : Type*} [MetricSpace C]
 /-- Equivalence between `BoundaryFixes h (embed x)` and `h • x = x` derived from
 `IsCAT0 Y` and `embed_equivar`. -/
 theorem boundaryFixes_iff_smul_eq {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hY : IsCAT0 Y) (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hY : IsCAT0 Y) (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (h : H) (x : C) :
     BoundaryFixes h (hB.embed x) ↔ h • x = x := by
   constructor
@@ -509,14 +511,14 @@ theorem boundaryFixes_iff_smul_eq {Y C H : Type*} [MetricSpace Y] [ProperSpace Y
     rw [hfix] at hB'
     exact ⟨B, hB'⟩
 
-/-- Invariance of `titsAngle` under an isometry `h` of `Y` via `embed_equivar`, derived from
-`hiso h` and `IsCAT0 Y` (monotonicity of chordal comparison ratios). -/
-lemma titsAngle_embed_smul {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
+/-- Translating two ideal points by the same ambient isometry preserves
+their angular distance. Only bounded distance to the translated rays is needed. -/
+lemma angle_of_translation {Y H : Type*} [MetricSpace Y] [Group H] [MulAction H Y] {o : Y}
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
-    (h : H) (x y : C) :
-    titsAngle (hB.embed (h • x)) (hB.embed (h • y)) = titsAngle (hB.embed x) (hB.embed y) := by
+    (h : H) {x y u v : GeodesicRay o}
+    (hu : ∃ B : ℝ, ∀ t : NNReal, dist (u t) (h • x t) ≤ B)
+    (hv : ∃ B : ℝ, ∀ t : NNReal, dist (v t) (h • y t) ≤ B) :
+    titsAngle u v = titsAngle x y := by
   have hle_dir : ∀ (ξ₁ ξ₂ η₁ η₂ : GeodesicRay o),
       (∃ B : ℝ, ∀ t : NNReal, dist (ξ₁ t) (ξ₂ t) ≤ dist (η₁ t) (η₂ t) + B) →
       titsAngle ξ₁ ξ₂ ≤ titsAngle η₁ η₂ := by
@@ -591,26 +593,36 @@ lemma titsAngle_embed_smul {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [Metr
     unfold titsAngle
     have harc := Real.arcsin_le_arcsin hsup_le
     linarith
-  obtain ⟨Bx, hBx⟩ := hB.embed_equivar h x
-  obtain ⟨By, hBy⟩ := hB.embed_equivar h y
+  obtain ⟨Bx, hBx⟩ := hu
+  obtain ⟨By, hBy⟩ := hv
   apply le_antisymm
   · refine hle_dir _ _ _ _ ⟨Bx + By, fun t => ?_⟩
-    have h1 := dist_triangle (hB.embed (h • x) t) (h • hB.embed x t) (hB.embed (h • y) t)
-    have h2 := dist_triangle (h • hB.embed x t) (h • hB.embed y t) (hB.embed (h • y) t)
-    rw [(hiso h).dist_eq, dist_comm (h • hB.embed y t) (hB.embed (h • y) t)] at h2
+    have h1 := dist_triangle (u t) (h • x t) (v t)
+    have h2 := dist_triangle (h • x t) (h • y t) (v t)
+    rw [(hiso h).dist_eq, dist_comm (h • y t) (v t)] at h2
     linarith [hBx t, hBy t]
   · refine hle_dir _ _ _ _ ⟨Bx + By, fun t => ?_⟩
-    have h1 := dist_triangle (h • hB.embed x t) (hB.embed (h • x) t) (h • hB.embed y t)
-    have h2 := dist_triangle (hB.embed (h • x) t) (hB.embed (h • y) t) (h • hB.embed y t)
-    rw [(hiso h).dist_eq, dist_comm (h • hB.embed x t) (hB.embed (h • x) t)] at h1
+    have h1 := dist_triangle (h • x t) (u t) (h • y t)
+    have h2 := dist_triangle (u t) (v t) (h • y t)
+    rw [(hiso h).dist_eq, dist_comm (h • x t) (u t)] at h1
     linarith [hBx t, hBy t]
+
+/-- Invariance of `titsAngle` under an isometry `h` of `Y` via `embed_equivar`, derived from
+`hiso h` and `IsCAT0 Y` (monotonicity of chordal comparison ratios). -/
+lemma titsAngle_embed_smul {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
+    (h : H) (x y : C) :
+    titsAngle (hB.embed (h • x)) (hB.embed (h • y)) = titsAngle (hB.embed x) (hB.embed y) := by
+  exact angle_of_translation hY hiso h (hB.embed_equivar h x) (hB.embed_equivar h y)
 
 /-- Derived from `hiso` + `embed_equivar`: the induced `H`-action on `C` preserves all
 distances `< π`. -/
 lemma dist_smul_eq_of_lt_pi {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (h : H) (x y : C) (hlt : dist x y < Real.pi) :
     dist (h • x) (h • y) = dist x y := by
   have hang_lt : titsAngle (hB.embed x) (hB.embed y) < Real.pi :=
@@ -623,11 +635,12 @@ lemma dist_smul_eq_of_lt_pi {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [Met
 
 /-- Lemma 2.1(1) (`lem:diam_pi` part 1): From cone compactness of `M` and `S`, joint lower
 semicontinuity of `titsAngle` (`isClosed_titsAngle_le`), and `[STA26]` cone-density of realized
-angles, every pair `(u, v) ∈ S × S` realizes every `r ∈ [π - θ_M, θ_M]` via `M` and every
-`r ∈ [0, π]` via `S`. -/
+angles, every pair in S × S admits angle upper bounds r and π − r for witnesses
+in M on the central interval and in S on the whole interval. For antipodal
+pairs the two upper bounds are equalities by the triangle inequality. -/
 theorem lemma_2_1_realized {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hnoF : ¬ ContainsFreeSubgroup2 H) :
     (∀ u ∈ hB.S, ∀ v ∈ hB.S, ∀ r ∈ Set.Icc (Real.pi - hB.thetaM) hB.thetaM,
       ∃ q ∈ hB.M, titsAngle u q ≤ r ∧ titsAngle q v ≤ Real.pi - r) ∧
@@ -671,8 +684,8 @@ theorem lemma_2_1_realized {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [Metr
 boundary set `S` meets `C` at some `p₀` and every pair `(p₀, u) ∈ S × S` admits `q ∈ M` with
 `∠_T(p₀, q) ≤ π/2 < π` and `∠_T(q, u) ≤ π/2 < π`, the entire set `S` lies inside `C`. -/
 theorem lemma_2_1_sub_component {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hnoF : ¬ ContainsFreeSubgroup2 H) :
     hB.S ⊆ Set.range hB.embed := by
   obtain ⟨p₀, hp₀S, ⟨x₀, hx₀_eq⟩⟩ := hB.meets_C
@@ -687,8 +700,8 @@ theorem lemma_2_1_sub_component {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] 
 
 /-- Triangle inequality for `titsAngle` on `Set.range hB.embed`. -/
 lemma titsAngle_triangle_on_component {Y C H : Type*} [MetricSpace Y] [ProperSpace Y]
-    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     {u v q : GeodesicRay o}
     (hu : u ∈ Set.range hB.embed) (hv : v ∈ Set.range hB.embed) (hq : q ∈ Set.range hB.embed) :
     titsAngle u v ≤ titsAngle u q + titsAngle q v := by
@@ -712,8 +725,8 @@ lemma titsAngle_triangle_on_component {Y C H : Type*} [MetricSpace Y] [ProperSpa
 
 /-- Existence of an antipodal pair in `S × S` derived from `dense_antipodal_in_S` and `S_nonempty`. -/
 lemma exists_antipodal_in_S {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ) :
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o) :
     ∃ p q : GeodesicRay o, p ∈ hB.S ∧ q ∈ hB.S ∧ titsAngle p q = Real.pi := by
   obtain ⟨x₀, hx₀⟩ := hB.S_nonempty
   have hmem := hB.dense_antipodal_in_S (show (x₀, x₀) ∈ hB.S ×ˢ hB.S from ⟨hx₀, hx₀⟩)
@@ -725,8 +738,8 @@ lemma exists_antipodal_in_S {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [Met
 for every `u, v ∈ C` with `embed u, embed v ∈ S` we have `dist u v ≤ π`, and there exist
 `p, q ∈ C` with `embed p, embed q ∈ S` and `dist p q = π` (so `diam_T(S) = π`). -/
 theorem lemma_2_1 {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hnoF : ¬ ContainsFreeSubgroup2 H) :
     (∀ u v : C, hB.embed u ∈ hB.S → hB.embed v ∈ hB.S → dist u v ≤ Real.pi) ∧
     (∃ p q : C, hB.embed p ∈ hB.S ∧ hB.embed q ∈ hB.S ∧ dist p q = Real.pi) := by
@@ -759,8 +772,8 @@ theorem lemma_2_1 {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C
 /-- Derived from `[STA26, Lem. 3.4(2)]` (`dense_thetaM_in_S`) and lower semicontinuity
 (`isClosed_titsAngle_le`): when `θ_M = π / 2`, every `p, q ∈ M` satisfy `∠_T(p, q) ≤ π / 2`. -/
 theorem diam_M_le_half_pi_of_dense {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hhalf : hB.thetaM = Real.pi / 2) :
     ∀ p ∈ hB.M, ∀ q ∈ hB.M, titsAngle p q ≤ Real.pi / 2 := by
   intro p hp q hq
@@ -774,12 +787,245 @@ theorem diam_M_le_half_pi_of_dense {Y C H : Type*} [MetricSpace Y] [ProperSpace 
 
 /-- `embed ⁻¹' M` is closed in `C`, derived from `M_compact` and `embed_cont`. -/
 lemma isClosed_preimage_M {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ) :
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o) :
     IsClosed (hB.embed ⁻¹' hB.M) :=
   hB.M_compact.isClosed.preimage hB.embed_cont
 
 /-! ### Lemma 2.2 (`lem:graph_tripod`): Tripods and Fixed Points in CAT(1) Metric Graphs -/
+
+namespace CompleteCAT1MetricGraph
+
+variable {C : Type*} [MetricSpace C]
+
+/-- A sufficiently short initial arc is open with both ends removed.
+There is at most one marked vertex in the candidate interval. If there is
+one, cut the interval at that vertex. -/
+private lemma open_initial_arc (G : CompleteCAT1MetricGraph C) {p : ℝ → C} {L : ℝ}
+    (hL : 0 < L)
+    (hp : ∀ s ∈ Set.Icc (0 : ℝ) L, ∀ t ∈ Set.Icc (0 : ℝ) L, dist (p s) (p t) = |s - t|) :
+    ∃ r ∈ Set.Ioc (0 : ℝ) L, IsOpen (p '' Set.Ioo (0 : ℝ) r) := by
+  obtain ⟨d, hd, hd'⟩ := exists_between
+    (lt_min hL (lt_min G.alphaMin_pos (half_pos Real.pi_pos)))
+  obtain ⟨hdL, hda, hdπ⟩ := (lt_min_iff.mp hd').imp_right lt_min_iff.mp
+  have cut : ∀ r ∈ Set.Ioc (0 : ℝ) d, (∀ t ∈ Set.Ioo (0 : ℝ) r, p t ∉ G.vertices) →
+      IsOpen (p '' Set.Ioo (0 : ℝ) r) := by
+    intro r hr
+    have hsub : Set.Icc (0 : ℝ) r ⊆ Set.Icc (0 : ℝ) L :=
+      Set.Icc_subset_Icc_right (hr.2.trans hdL.le)
+    exact G.open_edge p r hr.1 (hr.2.trans_lt hdπ)
+      (fun s hs t ht => hp s (hsub hs) t (hsub ht))
+  by_cases h : ∀ t ∈ Set.Ioo (0 : ℝ) d, p t ∉ G.vertices
+  · exact ⟨d, ⟨hd, hdL.le⟩, cut d ⟨hd, le_rfl⟩ h⟩
+  push Not at h
+  obtain ⟨r, hr, hv⟩ := h
+  refine ⟨r, ⟨hr.1, (hr.2.trans hdL).le⟩, cut r ⟨hr.1, hr.2.le⟩ ?_⟩
+  intro t ht hvt
+  have hdist : dist (p r) (p t) = r - t := by
+    rw [hp r ⟨hr.1.le, (hr.2.trans hdL).le⟩ t
+      ⟨ht.1.le, (ht.2.trans (hr.2.trans hdL)).le⟩, abs_of_pos (sub_pos.mpr ht.2)]
+  have hne : p r ≠ p t := dist_pos.mp (hdist.symm ▸ sub_pos.mpr ht.2)
+  linarith [G.vertices_sep _ hv _ hvt hne, ht.1, hr.2]
+
+/-- If the distance to `c` is maximal at the start of an arc, then some
+positive initial subarc goes directly towards `c`. When `c` is outside the
+open initial arc, a geodesic from an interior point to `c` must leave at
+an endpoint. Going via the start violates maximality. -/
+private lemma initial_descent (G : CompleteCAT1MetricGraph C) {p : ℝ → C} {L : ℝ} {c : C}
+    (hL : 0 < L)
+    (hp : ∀ s ∈ Set.Icc (0 : ℝ) L, ∀ t ∈ Set.Icc (0 : ℝ) L, dist (p s) (p t) = |s - t|)
+    (hπ : dist (p 0) c < Real.pi)
+    (hmax : ∀ t ∈ Set.Icc (0 : ℝ) L, dist (p t) c ≤ dist (p 0) c) :
+    ∃ r ∈ Set.Ioc (0 : ℝ) L, dist (p 0) c = r + dist (p r) c := by
+  obtain ⟨d, hd, hopen⟩ := G.open_initial_arc hL hp
+  have hsub : Set.Icc (0 : ℝ) d ⊆ Set.Icc (0 : ℝ) L := Set.Icc_subset_Icc_right hd.2
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) L := ⟨le_rfl, hL.le⟩
+  have hstart : ∀ u ∈ Set.Icc (0 : ℝ) d, dist (p 0) (p u) = u := by
+    intro u hu
+    rw [hp 0 h0 u (hsub hu), zero_sub, abs_neg, abs_of_nonneg hu.1]
+  by_cases hc : c ∈ p '' Set.Ioo (0 : ℝ) d
+  · obtain ⟨r, hr, rfl⟩ := hc
+    exact ⟨r, ⟨hr.1, hr.2.le.trans hd.2⟩, by
+      rw [hstart r ⟨hr.1.le, hr.2.le⟩, dist_self, add_zero]⟩
+  refine ⟨d, hd, le_antisymm ?_ ?_⟩
+  · simpa only [hstart d ⟨hd.1.le, le_rfl⟩] using dist_triangle (p 0) (p d) c
+  by_contra! hgap
+  -- Choose t closer to the start than the excess of the route through p d.
+  -- Even after saving t, this route would still violate maximality.
+  obtain ⟨t, ht, ht'⟩ := exists_between
+    (lt_min hd.1 (sub_pos.mpr hgap))
+  have htd := (lt_min_iff.mp ht').1
+  have hmt := hmax t (hsub ⟨ht.le, htd.le⟩)
+  obtain ⟨γ, hγ⟩ := (G.unique_geod (p t) c (hmt.trans_lt hπ)).1
+  have hconn := isPreconnected_Icc.image γ (continuousOn_isUnitGeodesic hγ)
+  have hcont : ContinuousOn p (Set.Icc (0 : ℝ) d) := by
+    rw [Metric.continuousOn_iff]
+    intro s hs ε hε
+    refine ⟨ε, hε, fun u hu hus => ?_⟩
+    rw [hp u (hsub hu) s (hsub hs)]
+    simpa only [Real.dist_eq] using hus
+  have hclosed := (isCompact_Icc.image_of_continuousOn hcont).isClosed
+  -- Cover the geodesic by the closed arc and the complement of the open arc.
+  -- A point in both sets can only be p 0 or p d.
+  obtain ⟨_, ⟨u, hu, rfl⟩, ⟨r, hr, he⟩, hout⟩ :=
+    isPreconnected_closed_iff.mp hconn _ _ hclosed hopen.isClosed_compl
+      (fun x _ => or_iff_not_imp_right.mpr fun h =>
+        Set.image_mono Set.Ioo_subset_Icc_self (not_not.mp h))
+      ⟨p t, ⟨0, ⟨le_rfl, dist_nonneg⟩, hγ.1⟩, t, ⟨ht.le, htd.le⟩, rfl⟩
+      ⟨c, ⟨dist (p t) c, ⟨dist_nonneg, le_rfl⟩, hγ.2.1⟩, hc⟩
+  have heq : dist (p t) c = dist (p t) (p r) + dist (p r) c := by
+    rw [he, dist_isUnitGeodesic_left hγ hu, dist_isUnitGeodesic_right hγ hu]
+    linarith
+  rcases hr.1.eq_or_lt with h | h
+  · rw [← h, dist_comm (p t) (p 0), hstart t ⟨ht.le, htd.le⟩] at heq
+    linarith
+  have hrd := hr.2.eq_or_lt.resolve_right fun hrd => hout ⟨r, ⟨h, hrd⟩, he⟩
+  rw [hrd, hp t (hsub ⟨ht.le, htd.le⟩) d ⟨hd.1.le, hd.2⟩,
+    abs_of_neg (sub_neg.mpr htd)] at heq
+  linarith [(lt_min_iff.mp ht').2]
+
+/-- Two points between `x` and `c` at positive distances from `x` cannot
+lie on opposite sides of `x` on a geodesic. -/
+private lemma no_peak (G : CompleteCAT1MetricGraph C) {x y z c : C}
+    (hπ : dist x c < Real.pi)
+    (hxy : 0 < dist x y) (hxz : 0 < dist x z)
+    (hy : dist x c = dist x y + dist y c)
+    (hz : dist x c = dist x z + dist z c)
+    (hop : dist y z = dist x y + dist x z) : False := by
+  obtain ⟨γ, hγ⟩ := (G.unique_geod x c hπ).1
+  have hd := hγ.2.2 (dist x y) ⟨hxy.le, by linarith [dist_nonneg (x := y) (y := c)]⟩
+    (dist x z) ⟨hxz.le, by linarith [dist_nonneg (x := z) (y := c)]⟩
+  rw [unique_geod_passes_through G hγ hπ hy, unique_geod_passes_through G hγ hπ hz] at hd
+  exact (abs_lt.mpr ⟨by linarith, by linarith⟩ : |dist x y - dist x z| <
+    dist x y + dist x z).ne (hd.symm.trans hop)
+
+/-- On every nontrivial subinterval of a side of a short triangle, one
+endpoint starts towards the opposite vertex along the interval. -/
+private lemma endpoint_descent (G : CompleteCAT1MetricGraph C) {a b c : C} {γ : ℝ → C}
+    (hγ : IsUnitGeodesic a b γ) (hperim : dist a b + dist b c + dist c a < 2 * Real.pi)
+    {l r : ℝ} (hl : 0 ≤ l) (hlr : l < r) (hr : r ≤ dist a b) :
+    (∃ u ∈ Set.Ioc l r, dist (γ l) c = u - l + dist (γ u) c) ∨
+    (∃ u ∈ Set.Ico l r, dist (γ r) c = r - u + dist (γ u) c) := by
+  have sub : Set.Icc l r ⊆ Set.Icc (0 : ℝ) (dist a b) := Set.Icc_subset_Icc hl hr
+  have hcont : ContinuousOn (fun u => dist (γ u) c) (Set.Icc l r) :=
+    fun t ht => (((continuousOn_isUnitGeodesic hγ).mono sub) t ht).tendsto.dist tendsto_const_nhds
+  obtain ⟨m, hm, hmax⟩ := isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hlr.le) hcont
+  have hbound : ∀ t ∈ Set.Icc l r, dist (γ t) c ≤ dist (γ m) c := fun _ ht => hmax ht
+  have hπ : dist (γ m) c < Real.pi := by
+    have ha := dist_triangle c a (γ m)
+    rw [dist_comm c (γ m), dist_isUnitGeodesic_left hγ (sub hm)] at ha
+    have hb := dist_triangle (γ m) b c
+    rw [dist_isUnitGeodesic_right hγ (sub hm)] at hb
+    linarith
+  have left : l < m → ∃ u ∈ Set.Ico l m, dist (γ m) c = m - u + dist (γ u) c := by
+    intro h
+    have mem : ∀ t ∈ Set.Icc (0 : ℝ) (m - l), m - t ∈ Set.Icc l r := by
+      rintro t ⟨ht, ht'⟩
+      exact ⟨by linarith, by linarith [hm.2]⟩
+    obtain ⟨t, ht, he⟩ := G.initial_descent (p := fun t => γ (m - t)) (c := c)
+      (sub_pos.mpr h) (by
+        intro s hs t ht
+        rw [hγ.2.2 _ (sub (mem s hs)) _ (sub (mem t ht)), sub_sub_sub_cancel_left,
+          abs_sub_comm]) (by simpa only [sub_zero] using hπ)
+      (fun u hu => by simpa only [sub_zero] using hbound _ (mem u hu))
+    refine ⟨m - t, ⟨(mem t ⟨ht.1.le, ht.2⟩).1, sub_lt_self _ ht.1⟩, ?_⟩
+    simpa only [sub_zero, sub_sub_cancel] using he
+  have right : m < r → ∃ u ∈ Set.Ioc m r, dist (γ m) c = u - m + dist (γ u) c := by
+    intro h
+    have mem : ∀ t ∈ Set.Icc (0 : ℝ) (r - m), m + t ∈ Set.Icc l r := by
+      rintro t ⟨ht, ht'⟩
+      exact ⟨by linarith [hm.1], by linarith⟩
+    obtain ⟨t, ht, he⟩ := G.initial_descent (p := fun t => γ (m + t)) (c := c)
+      (sub_pos.mpr h) (by
+        intro s hs t ht
+        rw [hγ.2.2 _ (sub (mem s hs)) _ (sub (mem t ht)), add_sub_add_left_eq_sub])
+      (by simpa only [add_zero] using hπ)
+      (fun u hu => by simpa only [add_zero] using hbound _ (mem u hu))
+    refine ⟨m + t, ⟨lt_add_of_pos_right _ ht.1, (mem t ⟨ht.1.le, ht.2⟩).2⟩, ?_⟩
+    simpa only [add_zero, add_sub_cancel_left] using he
+  rcases hm.1.eq_or_lt with h | hlm
+  · subst m
+    exact Or.inl (right hlr)
+  rcases hm.2.eq_or_lt with h | hmr
+  · subst m
+    exact Or.inr (left hlr)
+  obtain ⟨u, hu, hu'⟩ := left hlm
+  obtain ⟨v, hv, hv'⟩ := right hmr
+  have huI := sub (show u ∈ Set.Icc l r from ⟨hu.1, hu.2.le.trans hm.2⟩)
+  have hvI := sub (show v ∈ Set.Icc l r from ⟨hm.1.trans hv.1.le, hv.2⟩)
+  have hmu := hγ.2.2 m (sub hm) u huI
+  have hmv := hγ.2.2 m (sub hm) v hvI
+  have huv := hγ.2.2 u huI v hvI
+  rw [abs_of_pos (sub_pos.mpr hu.2)] at hmu
+  rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hv.1)] at hmv
+  rw [abs_sub_comm, abs_of_pos (sub_pos.mpr (hu.2.trans hv.1))] at huv
+  exact (G.no_peak (y := γ u) (z := γ v) hπ
+    (by linarith [hu.2]) (by linarith [hv.1]) (by rw [hmu, hu']) (by rw [hmv, hv'])
+    (by linarith)).elim
+
+/-- The no-short-cycle property follows from `unique_geod`, `vertices_sep`,
+`alphaMin_pos` and `open_edge`. Only the overlaps at `a` and `b` are needed.
+If they leave a gap on `[a,b]`, endpoint descent extends one of the overlaps
+into the gap, contrary to its maximality. -/
+theorem no_short_cycle (G : CompleteCAT1MetricGraph C) :
+    ∀ (a b c : C) (γ_ab γ_bc γ_ca : ℝ → C),
+    IsUnitGeodesic a b γ_ab → IsUnitGeodesic b c γ_bc → IsUnitGeodesic c a γ_ca →
+    dist a b + dist b c + dist c a < 2 * Real.pi →
+    ∀ s₁ ∈ Set.Icc (0 : ℝ) (dist a b), ∀ s₂ ∈ Set.Icc (0 : ℝ) (dist b c),
+    ∀ s₃ ∈ Set.Icc (0 : ℝ) (dist c a),
+      s₁ ≤ dist c a → s₂ ≤ dist a b → s₃ ≤ dist b c →
+      γ_ab s₁ = γ_ca (dist c a - s₁) →
+      γ_bc s₂ = γ_ab (dist a b - s₂) →
+      γ_ca s₃ = γ_bc (dist b c - s₃) →
+      (∀ t ∈ Set.Ioc s₁ (dist a b), γ_ab t ∉ γ_ca '' Set.Icc (0 : ℝ) (dist c a)) →
+      (∀ t ∈ Set.Ioc s₂ (dist b c), γ_bc t ∉ γ_ab '' Set.Icc (0 : ℝ) (dist a b)) →
+      (∀ t ∈ Set.Ioc s₃ (dist c a), γ_ca t ∉ γ_bc '' Set.Icc (0 : ℝ) (dist b c)) →
+      γ_ab s₁ = γ_bc s₂ := by
+  intro a b c α β γ hα hβ hγ hperim s hs t ht _ _ hsca htab _ he₁ he₂ _ hdisj₁ hdisj₂ _
+  have hr : dist a b - t ∈ Set.Icc (0 : ℝ) (dist a b) :=
+    ⟨sub_nonneg.mpr htab, sub_le_self _ ht.1⟩
+  have hsc : dist (α s) c = dist c a - s := by
+    rw [he₁, dist_comm]
+    exact dist_isUnitGeodesic_left hγ ⟨sub_nonneg.mpr hsca, sub_le_self _ hs.1⟩
+  have hrc : dist (α (dist a b - t)) c = dist b c - t := by
+    rw [← he₂]
+    exact dist_isUnitGeodesic_right hβ ht
+  -- The triangle inequalities place the two overlap endpoints in order.
+  have hle : s ≤ dist a b - t := by
+    have hb := dist_triangle b (α s) c
+    rw [dist_comm b (α s), dist_isUnitGeodesic_right hα hs, hsc] at hb
+    have ha := dist_triangle c (α (dist a b - t)) a
+    rw [dist_comm c (α _), hrc, dist_comm (α _) a, dist_isUnitGeodesic_left hα hr] at ha
+    linarith
+  rcases hle.eq_or_lt with h | h
+  · rw [h, he₂]
+  rcases G.endpoint_descent hα hperim hs.1 h hr.2 with ⟨u, hu, hd⟩ | ⟨u, hu, hd⟩
+  · have huI : u ∈ Set.Icc (0 : ℝ) (dist a b) :=
+      ⟨hs.1.trans hu.1.le, hu.2.trans hr.2⟩
+    have hca : dist c a < Real.pi := by
+      have htri := dist_triangle c b a
+      rw [dist_comm c b, dist_comm b a] at htri
+      linarith
+    have hadd : dist c a = dist c (α u) + dist (α u) a := by
+      rw [dist_comm c (α u), dist_comm (α u) a, dist_isUnitGeodesic_left hα huI]
+      linarith
+    exact (hdisj₁ u ⟨hu.1, huI.2⟩ ⟨dist c (α u),
+      ⟨dist_nonneg, by linarith [dist_nonneg (x := α u) (y := a)]⟩,
+      unique_geod_passes_through G hγ hca hadd⟩).elim
+  · have huI : u ∈ Set.Icc (0 : ℝ) (dist a b) :=
+      ⟨hs.1.trans hu.1, hu.2.le.trans hr.2⟩
+    have hbc : dist b c < Real.pi := by
+      have htri := dist_triangle b a c
+      rw [dist_comm b a, dist_comm a c] at htri
+      linarith
+    have hbu : dist b (α u) = dist a b - u := by
+      rw [dist_comm, dist_isUnitGeodesic_right hα huI]
+    have hadd : dist b c = dist b (α u) + dist (α u) c := by linarith
+    exact (hdisj₂ (dist b (α u))
+      ⟨by linarith [hu.2], by linarith [dist_nonneg (x := α u) (y := c)]⟩
+      ⟨u, huI, (unique_geod_passes_through G hβ hbc hadd).symm⟩).elim
+
+end CompleteCAT1MetricGraph
 
 /-- Lemma 2.2(1) (`lem:graph_tripod` part 1): Every geodesic triangle `(a, b, c)` of perimeter
 `< 2π` in a complete CAT(1) metric graph `C` is a tripod. -/
@@ -1032,8 +1278,8 @@ theorem lemma_2_2_fixed {C H : Type*} [MetricSpace C] [Group H] [MulAction H C]
 /-- Step 1–2 of Proposition 2.3 (`prop:graph_arcs`): every compact-ball geodesic-line locus
 `A_k ⊆ S ×ˢ S` has empty interior relative to `S ×ˢ S`. -/
 theorem compact_ball_line_loci_empty_interior {Y C H : Type*} [MetricSpace Y] [ProperSpace Y]
-    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    [MetricSpace C] [Group H] [MulAction H Y] [MulAction H C] {o : Y}
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hnoF : ¬ ContainsFreeSubgroup2 H) (k : ℕ) :
     interior ({pair : hB.S ×ˢ hB.S |
       ∃ σ : ℝ → Y, IsGeodesicLine σ ∧ dist o (σ 0) ≤ k ∧
@@ -1121,10 +1367,10 @@ Tits geodesic `γ : [0, π] → C` from `p` to `ζ` with `embed (γ t) ∈ S` fo
 and `embed (γ t) ∈ M` for all `t ∈ [π - θ_M, θ_M]`. All 5 steps (including Busemann sublevel
 midpoint extraction in arbitrary flat rank) are proved directly in Lean. -/
 theorem proposition_2_3 {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
-    [Group H] [MulAction H Y] [MulAction H C] {o : Y} {μ : FinSuppProb H}
+    [Group H] [MulAction H Y] [MulAction H C] {o : Y}
     (hY : IsCAT0 Y)
     (hG : CompleteCAT1MetricGraph C)
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ)
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o)
     (hnoF : ¬ ContainsFreeSubgroup2 H)
     (p ζ : C) (hp : hB.embed p ∈ hB.S) (hζ : hB.embed ζ ∈ hB.S)
     (hant : titsAngle (hB.embed p) (hB.embed ζ) = Real.pi) :
@@ -1373,23 +1619,14 @@ lemma tent_not_three_equal (A B L θ t₁ t₂ t₃ : ℝ)
   have hlt : θ < min (A + t₂) (B + (L - t₂)) := lt_min h2a h2b
   linarith
 
-/-- Theorem 2.4 (`thm:metric_graph`, conditional on supplied boundary data):
-For a countable group `H` acting by isometries on a proper CAT(0) space `Y`, equipped with
-a symmetric finite-support generating probability measure `μ` with positive linear drift on `Y`,
-a complete CAT(1) metric-graph Tits component `C` with marked vertex set separated by
-`alphaMin > 0` and open vertex-free geodesic subarcs of length `< π/2`
-(`CompleteCAT1MetricGraph C`), and supplied boundary data `MetricGraphBoundaryInput o μ`
-(providing nonempty cone-compact `H`-invariant `M ⊆ S ⊆ ∂Y` with `S` meeting `C` and the
-stated angle-density properties; applying this to an actual random walk's hitting measure
-requires showing externally that its support satisfies these boundary-data conditions),
-either `H` fixes a point in `C` or `H` contains `F₂`. -/
+/-- Geometric core of Theorem 2.4. The proof only uses the supplied
+angle laws and the fact that the boundary set meets the component.
+The exported statement specializes this argument to the walk's support. -/
 theorem theorem_2_4_proof {Y C H : Type*} [MetricSpace Y] [ProperSpace Y] [MetricSpace C]
     [Group H] [Countable H] [MulAction H Y] [MulAction H C] (o : Y)
     (hY : IsCAT0 Y) (hiso : ∀ h : H, Isometry (fun y : Y => h • y))
-    (μ : FinSuppProb H) (_hμ_sym : μ.IsSymmetric) (_hμ_gen : μ.IsGenerating)
-    (_hμ_drift : HasPositiveDrift H Y μ o)
     (hG : CompleteCAT1MetricGraph C)
-    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o μ) :
+    (hB : MetricGraphBoundaryInput (Y := Y) (C := C) (H := H) o) :
     (∃ ξ : C, ∀ h : H, h • ξ = ξ) ∨ ContainsFreeSubgroup2 H := by
   by_contra hboth
   push Not at hboth
