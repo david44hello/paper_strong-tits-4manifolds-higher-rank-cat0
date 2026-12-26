@@ -1,10 +1,9 @@
 Dual-Scope Repository License
 
-1. Manuscript (`paper/strong_tits_4manifolds_higher_rank_cat0.tex` and
-   `paper/strong_tits_4manifolds_higher_rank_cat0_v1.pdf`):
+1. Manuscript (`paper/`):
    Copyright (C) Dave Goel 2026–now. All rights reserved.
-   The manuscript PDF and LaTeX source are provided for reading, review, and
-   verification; all other rights are reserved.
+   The manuscript PDF and LaTeX source under `paper/` are provided for reading,
+   review, and verification; all other rights are reserved.
 
 2. Lean 4 formalization and repository documentation (`lean/` and root
    documentation):
